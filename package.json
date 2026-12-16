@@ -1,0 +1,36 @@
+{
+  "name": "uas_paw2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test",
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "seed:demo": "node seedDemoData.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Alwjy-ix/UAS_PAW2.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Alwjy-ix/UAS_PAW2/issues"
+  },
+  "homepage": "https://github.com/Alwjy-ix/UAS_PAW2#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.0",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

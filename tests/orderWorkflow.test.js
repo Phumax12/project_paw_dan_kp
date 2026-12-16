@@ -1,0 +1,483 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Counter = require('../models/CounterModel');
+const PesananPrint = require('../models/PesananPrintModel');
+const TarifPrint = require('../models/TarifPrintModel');
+const User = require('../models/userModel');
+const { DEFAULT_TARIF } = require('../config/printCatalog');
+const pesananController = require('../controllers/PesananPrintController');
+const pesananAdminController = require('../controllers/PesananAdminController');
+const tarifController = require('../controllers/TarifPrintController');
+const userManagement = require('../controllers/ManajemenPenggunaController');
+const authController = require('../controllers/authController');
+const inventoryController = require('../controllers/InventarisController');
+const hanyaRole = require('../middlewares/hanyaRole');
+const verifyToken = require('../middlewares/verifyToken');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+
+test('requires WhatsApp details for customer accounts', async () => {
+  await new User({
+    username: 'pelanggan',
+    no_whatsapp: '+62 812-3456-7890',
+    password: 'hashed-password',
+  }).validate();
+  await assert.rejects(
+    new User({ username: 'pelanggan', password: 'hashed-password' }).validate(),
+    /Nomor WhatsApp wajib diisi/,
+  );
+});
+
+test('creates an owned order with an automatic code and server-calculated total', async (t) => {
+  const originals = {
+    counter: Counter.findOneAndUpdate,
+    create: PesananPrint.create,
+    getTariff: TarifPrint.getOrCreateDefault,
+    findUser: User.findById,
+  };
+  t.after(() => {
+    Counter.findOneAndUpdate = originals.counter;
+    PesananPrint.create = originals.create;
+    TarifPrint.getOrCreateDefault = originals.getTariff;
+    User.findById = originals.findUser;
+  });
+
+  const tariff = {
+    layanan: DEFAULT_TARIF.layanan.map((item) => ({
+      ...item,
+      harga_per_unit: item.kode === 'print' ? 500 : 1000,
+    })),
+    opsi: DEFAULT_TARIF.opsi,
+  };
+  const customer = { _id: 'customer-1', username: 'nina', no_whatsapp: '081234567890' };
+  let saved;
+  Counter.findOneAndUpdate = async () => ({ urutan: 12 });
+  PesananPrint.create = async (data) => {
+    saved = data;
+    return { toObject: () => ({ ...data }) };
+  };
+  TarifPrint.getOrCreateDefault = async () => tariff;
+  User.findById = () => ({ select: async () => customer });
+
+  const response = {
+    status(code) { this.statusCode = code; return this; },
+    json(data) { this.body = data; return this; },
+  };
+  await pesananController.create({
+    user: { id: customer._id, role: 'user' },
+    body: {
+      order: JSON.stringify({
+        rincian_layanan: [{ kode_layanan: 'print', jumlah_halaman: 4, jumlah_rangkap: 2 }],
+        spesifikasi: Object.fromEntries(DEFAULT_TARIF.opsi.map((item) => [item.kode, item.pilihan[0].kode])),
+        catatan: 'Cetak dengan rapi',
+        metode_pembayaran: 'transfer_bank',
+      }),
+    },
+    files: [{
+      originalname: 'dokumen.pdf',
+      filename: 'a'.repeat(40),
+      mimetype: 'application/pdf',
+      size: 2048,
+    }],
+  }, response);
+
+  assert.equal(response.statusCode, 201);
+  assert.match(saved.kode_pesanan, /^PSN-\d{8}-0012$/);
+  assert.equal(saved.pemilik, customer._id);
+  assert.equal(saved.total_biaya, 4000);
+  assert.equal(saved.status, 'belum_dikerjakan');
+  assert.equal(saved.berkas[0].nama_asli, 'dokumen.pdf');
+});
+
+test('customer order list is scoped to the authenticated account', async (t) => {
+  const originalFind = PesananPrint.find;
+  t.after(() => { PesananPrint.find = originalFind; });
+  let filter;
+  PesananPrint.find = (value) => {
+    filter = value;
+    return {
+      sort() { return this; },
+      populate() { return this; },
+      then(resolve, reject) { return Promise.resolve([]).then(resolve, reject); },
+    };
+  };
+
+  await pesananController.getAll(
+    { user: { id: 'customer-9', role: 'user' }, query: {} },
+    { json() {} },
+  );
+  assert.deepEqual(filter, { pemilik: 'customer-9' });
+});
+
+test('payment confirmation does not start work and production advances through three ordered states', async (t) => {
+  const originalFindById = PesananPrint.findById;
+  t.after(() => { PesananPrint.findById = originalFindById; });
+
+  const order = {
+    status: 'menunggu_verifikasi',
+    status_pembayaran: 'menunggu_verifikasi',
+    bukti_pembayaran: { nama_asli: 'transfer.png' },
+    async save() {},
+    toObject() {
+      return {
+        _id: 'order-1',
+        status: this.status,
+        status_pembayaran: this.status_pembayaran,
+      };
+    },
+  };
+  PesananPrint.findById = async () => order;
+
+  await assert.rejects(
+    pesananAdminController.updateStatus({ params: { id: 'order-1' }, body: { status: 'sedang_dikerjakan' } }, { json() {} }),
+    (error) => error.status === 409,
+  );
+
+  let response;
+  await pesananAdminController.updatePembayaran(
+    { params: { id: 'order-1' }, body: { keputusan: 'konfirmasi' } },
+    { json(data) { response = data; } },
+  );
+  assert.equal(response.status, 'belum_dikerjakan');
+  assert.equal(response.status_pembayaran, 'lunas');
+
+  await assert.rejects(
+    pesananAdminController.updateStatus(
+      { params: { id: 'order-1' }, body: { status: 'selesai' } },
+      { json() {} },
+    ),
+    (error) => error.status === 409,
+  );
+  const proof = order.bukti_pembayaran;
+  order.bukti_pembayaran = undefined;
+  await assert.rejects(
+    pesananAdminController.updateStatus(
+      { params: { id: 'order-1' }, body: { status: 'sedang_dikerjakan' } },
+      { json() {} },
+    ),
+    (error) => error.status === 409,
+  );
+  order.bukti_pembayaran = proof;
+  await pesananAdminController.updateStatus(
+    { params: { id: 'order-1' }, body: { status: 'sedang_dikerjakan' } },
+    { json(data) { response = data; } },
+  );
+  assert.equal(response.status, 'sedang_dikerjakan');
+
+  await pesananAdminController.updateStatus(
+    { params: { id: 'order-1' }, body: { status: 'selesai' } },
+    { json(data) { response = data; } },
+  );
+  assert.equal(response.status, 'selesai');
+
+  await assert.rejects(
+    pesananAdminController.updateStatus(
+      { params: { id: 'order-1' }, body: { status: 'sedang_dikerjakan' } },
+      { json() {} },
+    ),
+    (error) => error.status === 409,
+  );
+});
+
+test('admin tariff updates accept configured rates and reject incomplete data', async (t) => {
+  const originalUpdate = TarifPrint.findOneAndUpdate;
+  t.after(() => { TarifPrint.findOneAndUpdate = originalUpdate; });
+  TarifPrint.findOneAndUpdate = async (_filter, update) => ({
+    ...update.$set,
+    kunci: 'utama',
+  });
+
+  let response;
+  await tarifController.update(
+    { body: DEFAULT_TARIF },
+    { json(data) { response = data; } },
+  );
+  assert.equal(response.layanan.length, 4);
+  assert.equal(response.opsi.length, 6);
+
+  await assert.rejects(
+    tarifController.update({ body: { layanan: [null], opsi: [] } }, { json() {} }),
+    (error) => error.status === 400,
+  );
+});
+
+test('development tariff defaults migrate only untouched zero-rate records', async (t) => {
+  const originalFindOneAndUpdate = TarifPrint.findOneAndUpdate;
+  const originalNodeEnv = process.env.NODE_ENV;
+  t.after(() => {
+    TarifPrint.findOneAndUpdate = originalFindOneAndUpdate;
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
+  });
+
+  const zeroRates = () => ({
+    layanan: DEFAULT_TARIF.layanan.map((item) => ({ ...item, harga_per_unit: 0 })),
+    opsi: DEFAULT_TARIF.opsi.map((group) => ({
+      ...group,
+      pilihan: group.pilihan.map((choice) => ({ ...choice, harga_tambahan: 0 })),
+    })),
+    createdAt: new Date('2025-01-01T00:00:00.000Z'),
+    updatedAt: new Date('2025-01-01T00:00:00.000Z'),
+    saveCount: 0,
+    set(values) { Object.assign(this, values); },
+    async save() { this.saveCount += 1; },
+  });
+
+  process.env.NODE_ENV = 'development';
+  const untouched = zeroRates();
+  TarifPrint.findOneAndUpdate = async () => untouched;
+  await TarifPrint.getOrCreateDefault();
+  assert.equal(untouched.saveCount, 1);
+  assert.equal(untouched.layanan.find((item) => item.kode === 'print').harga_per_unit, 500);
+  assert.equal(untouched.opsi.find((group) => group.kode === 'warna').pilihan.find((choice) => choice.kode === 'warna').harga_tambahan, 1000);
+
+  const edited = zeroRates();
+  edited.updatedAt = new Date('2025-01-02T00:00:00.000Z');
+  TarifPrint.findOneAndUpdate = async () => edited;
+  await TarifPrint.getOrCreateDefault();
+  assert.equal(edited.saveCount, 0);
+
+  process.env.NODE_ENV = 'production';
+  const productionTariff = zeroRates();
+  TarifPrint.findOneAndUpdate = async () => productionTariff;
+  await TarifPrint.getOrCreateDefault();
+  assert.equal(productionTariff.saveCount, 0);
+});
+
+test('creates a paid walk-in order with a generated code and cash payment', async (t) => {
+  const originals = {
+    counter: Counter.findOneAndUpdate,
+    create: PesananPrint.create,
+    getTariff: TarifPrint.getOrCreateDefault,
+  };
+  t.after(() => {
+    Counter.findOneAndUpdate = originals.counter;
+    PesananPrint.create = originals.create;
+    TarifPrint.getOrCreateDefault = originals.getTariff;
+  });
+  TarifPrint.getOrCreateDefault = async () => ({
+    layanan: DEFAULT_TARIF.layanan.map((item) => ({
+      ...item,
+      harga_per_unit: item.kode === 'print' ? 1000 : 500,
+    })),
+    opsi: DEFAULT_TARIF.opsi,
+  });
+  Counter.findOneAndUpdate = async () => ({ urutan: 31 });
+  let saved;
+  PesananPrint.create = async (data) => {
+    saved = data;
+    return { toObject: () => ({ ...data }) };
+  };
+  const response = {
+    status(code) { this.statusCode = code; return this; },
+    json(data) { this.body = data; return this; },
+  };
+  await pesananAdminController.createOffline({
+    body: {
+      nama_pelanggan: 'Pelanggan Toko',
+      no_whatsapp: '',
+      rincian_layanan: [{ kode_layanan: 'print', jumlah_halaman: 3, jumlah_rangkap: 2 }],
+      spesifikasi: Object.fromEntries(DEFAULT_TARIF.opsi.map((item) => [item.kode, item.pilihan[0].kode])),
+      catatan: '',
+      sudah_dibayar: true,
+    },
+  }, response);
+
+  assert.equal(response.statusCode, 201);
+  assert.match(saved.kode_pesanan, /^PSN-\d{8}-0031$/);
+  assert.equal(saved.sumber_pesanan, 'toko');
+  assert.equal(saved.metode_pembayaran, 'tunai');
+  assert.equal(saved.status_pembayaran, 'lunas');
+  assert.equal(saved.status, 'belum_dikerjakan');
+  assert.equal(saved.total_biaya, 6000);
+});
+
+test('employee can confirm later cash payment for a walk-in order without proof upload', async (t) => {
+  const originalFindById = PesananPrint.findById;
+  t.after(() => { PesananPrint.findById = originalFindById; });
+  const order = {
+    sumber_pesanan: 'toko',
+    metode_pembayaran: 'tunai',
+    status_pembayaran: 'belum_dibayar',
+    status: 'menunggu_pembayaran',
+    async save() {},
+    toObject() {
+      return {
+        sumber_pesanan: this.sumber_pesanan,
+        metode_pembayaran: this.metode_pembayaran,
+        status_pembayaran: this.status_pembayaran,
+        status: this.status,
+      };
+    },
+  };
+  PesananPrint.findById = async () => order;
+  let response;
+  await pesananAdminController.updatePembayaran(
+    { params: { id: 'walk-in-1' }, body: { keputusan: 'konfirmasi' } },
+    { json(data) { response = data; } },
+  );
+  assert.equal(response.status_pembayaran, 'lunas');
+  assert.equal(response.status, 'belum_dikerjakan');
+});
+
+test('custom service catalog supports new services and blocks deleting services with order history', async (t) => {
+  const originalGetTariff = TarifPrint.getOrCreateDefault;
+  const originalExists = PesananPrint.exists;
+  t.after(() => {
+    TarifPrint.getOrCreateDefault = originalGetTariff;
+    PesananPrint.exists = originalExists;
+  });
+  const tariff = {
+    layanan: DEFAULT_TARIF.layanan.map((item) => ({ ...item })),
+    async save() {},
+    set(key, value) { this[key] = value; },
+  };
+  TarifPrint.getOrCreateDefault = async () => tariff;
+  let response;
+  await tarifController.createService(
+    { body: { nama: 'Cetak Foto', satuan: 'halaman', harga_per_unit: 2500 } },
+    { status(code) { this.statusCode = code; return this; }, json(data) { response = data; } },
+  );
+  assert.equal(response.kode, 'cetak_foto');
+  assert.equal(tariff.layanan.length, DEFAULT_TARIF.layanan.length + 1);
+
+  PesananPrint.exists = async () => true;
+  await assert.rejects(
+    tarifController.removeService({ params: { kode: 'cetak_foto' } }, { status() { return this; }, send() {} }),
+    (error) => error.status === 409,
+  );
+});
+
+test('admin can create employee login accounts without exposing password hashes', async (t) => {
+  const originalCreate = User.create;
+  t.after(() => { User.create = originalCreate; });
+  let saved;
+  User.create = async (data) => {
+    saved = data;
+    return { _id: 'employee-1', ...data, createdAt: new Date('2026-01-01') };
+  };
+  let response;
+  await userManagement.createEmployee(
+    { body: { username: 'petugas', no_whatsapp: '081234567890', password: 'rahasia123' } },
+    { status(code) { this.statusCode = code; return this; }, json(data) { response = data; } },
+  );
+  assert.equal(saved.role, 'pegawai');
+  assert.notEqual(saved.password, 'rahasia123');
+  assert.equal(response.role, 'pegawai');
+  assert.equal(Object.hasOwn(response, 'password'), false);
+});
+
+test('employee role cannot access owner-only management endpoints', () => {
+  assert.throws(
+    () => hanyaRole('admin')({ user: { role: 'pegawai' } }, {}, () => {}),
+    (error) => error.status === 403,
+  );
+});
+
+test('deleted employee tokens are rejected immediately', async (t) => {
+  const originalFindOne = User.findOne;
+  const originalSecret = process.env.JWT_SECRET;
+  t.after(() => {
+    User.findOne = originalFindOne;
+    if (originalSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalSecret;
+  });
+  process.env.JWT_SECRET = 'test-secret-for-token-revocation';
+  User.findOne = () => ({
+    select() { return this; },
+    async lean() { return null; },
+  });
+  const token = jwt.sign({ id: 'employee-1', role: 'pegawai', token_version: 0 }, process.env.JWT_SECRET);
+  await assert.rejects(
+    verifyToken({ headers: { authorization: `Bearer ${token}` } }, {}, () => {}),
+    (error) => error.status === 401,
+  );
+});
+
+test('login uses the stored account role instead of a client-supplied role', async (t) => {
+  const originalFindOne = User.findOne;
+  const originalSecret = process.env.JWT_SECRET;
+  t.after(() => {
+    User.findOne = originalFindOne;
+    if (originalSecret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = originalSecret;
+  });
+  process.env.JWT_SECRET = 'test-secret-for-role-login';
+  const employee = {
+    _id: 'employee-2',
+    username: 'petugas',
+    no_whatsapp: '081234567890',
+    role: 'pegawai',
+    token_version: 0,
+    password: await bcrypt.hash('password123', 4),
+  };
+  User.findOne = () => ({ select: async () => employee });
+
+  let response;
+  await authController.login(
+    { body: { username: 'petugas', password: 'password123', role: 'admin' } },
+    { json(data) { response = data; } },
+  );
+  assert.equal(jwt.verify(response.token, process.env.JWT_SECRET).role, 'pegawai');
+});
+
+test('stock records support both materials and retail products with validated quantities', async (t) => {
+  const Inventaris = require('../models/InventarisModel');
+  const originalCreate = Inventaris.create;
+  t.after(() => { Inventaris.create = originalCreate; });
+  let saved;
+  Inventaris.create = async (data) => {
+    saved = data;
+    return { _id: 'stock-1', ...data };
+  };
+  let response;
+  await inventoryController.create(
+    { body: { nama: 'HVS A4', kategori: 'bahan_cetak', jumlah: 500, satuan: 'lembar', batas_minimum: 100 } },
+    { status(code) { this.statusCode = code; return this; }, json(data) { response = data; } },
+  );
+  assert.equal(response._id, 'stock-1');
+  assert.equal(saved.kategori, 'bahan_cetak');
+  assert.equal(saved.harga_jual, 0);
+
+  await inventoryController.create(
+    { body: { nama: 'Map plastik', kategori: 'produk_jual', jumlah: 10, satuan: 'buah', batas_minimum: 2, harga_jual: 2500 } },
+    { status() { return this; }, json(data) { response = data; } },
+  );
+  assert.equal(response.kategori, 'produk_jual');
+  assert.equal(response.harga_jual, 2500);
+
+  await assert.rejects(
+    inventoryController.create(
+      { body: { nama: 'Pulpen', kategori: 'produk_jual', jumlah: -1, satuan: 'buah', batas_minimum: 1, harga_jual: 5000 } },
+      { status() { return this; }, json() {} },
+    ),
+    (error) => error.status === 400,
+  );
+});
+
+test('admin can add repeatable demo inventory without overwriting existing stock', async (t) => {
+  const Inventaris = require('../models/InventarisModel');
+  const originals = { bulkWrite: Inventaris.bulkWrite, find: Inventaris.find };
+  t.after(() => {
+    Inventaris.bulkWrite = originals.bulkWrite;
+    Inventaris.find = originals.find;
+  });
+  let operations;
+  Inventaris.bulkWrite = async (value) => {
+    operations = value;
+    return { upsertedCount: 6 };
+  };
+  Inventaris.find = (filter) => ({
+    sort() { return this; },
+    then(resolve, reject) {
+      return Promise.resolve([{ nama: 'Kertas HVS A4 80 gsm (Demo)', data_dummy: true }]).then(resolve, reject);
+    },
+  });
+  let response;
+  await inventoryController.createDemo({}, { json(data) { response = data; } });
+  assert.equal(operations.length, 6);
+  assert.equal(response.ditambahkan, 6);
+  assert.equal(response.data[0].data_dummy, true);
+  assert.equal(operations[0].updateOne.update.$setOnInsert.data_dummy, true);
+  assert.equal(operations[0].updateOne.update.$set, undefined);
+});
