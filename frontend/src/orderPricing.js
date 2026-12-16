@@ -2,23 +2,36 @@ export const initialSpecs = (tariff) => Object.fromEntries(
   tariff.opsi.map((group) => [group.kode, group.pilihan[0]?.kode || '']),
 )
 
-export const estimateTotal = (lines, specs, tariff) => {
+export const estimateTotal = (lines, tariff, fallbackSpecs) => {
   if (!tariff) return 0
-  const counts = lines.reduce((total, line) => ({
-    halaman: total.halaman + Number(line.jumlah_halaman || 0) * Number(line.jumlah_rangkap || 0),
-    rangkap: total.rangkap + Number(line.jumlah_rangkap || 0),
-  }), { halaman: 0, rangkap: 0 })
-  const services = lines.reduce((total, line) => {
+  let total = 0
+
+  for (const line of lines) {
     const service = tariff.layanan.find((item) => item.kode === line.kode_layanan)
-    if (!service) return total
+    if (!service) continue
+    const pages = Number(line.jumlah_halaman || 0) * Number(line.jumlah_rangkap || 0)
+    const copies = Number(line.jumlah_rangkap || 0)
     const units = service.satuan === 'halaman'
-      ? Number(line.jumlah_halaman) * Number(line.jumlah_rangkap)
-      : Number(line.jumlah_rangkap)
-    return total + service.harga_per_unit * units
-  }, 0)
-  const options = tariff.opsi.reduce((total, group) => {
-    const choice = group.pilihan.find((item) => item.kode === specs[group.kode])
-    return total + (choice?.harga_tambahan || 0) * counts[group.basis]
-  }, 0)
-  return services + options
+      ? pages
+      : copies
+    total += service.harga_per_unit * units
+
+    for (const group of tariff.opsi) {
+      const selectedSpecs = line.spesifikasi || fallbackSpecs
+      const choice = group.pilihan.find((item) => item.kode === selectedSpecs?.[group.kode])
+      const optionUnits = group.basis === 'halaman' ? pages : copies
+      total += (choice?.harga_tambahan || 0) * optionUnits
+    }
+  }
+
+  return total
+}
+
+export const formatSpecifications = (specs, tariff) => {
+  if (!specs) return ''
+  return tariff.opsi.map((group) => {
+    const value = specs[group.kode]
+    if (!value) return ''
+    return group.pilihan.find((choice) => choice.kode === value)?.nama || value.replaceAll('_', ' ')
+  }).filter(Boolean).join(' · ')
 }

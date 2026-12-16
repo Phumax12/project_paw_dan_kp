@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apiRequest, downloadFile, formatCurrency, formatDate } from './api'
+import { formatSpecifications } from './orderPricing'
 
 const STATUS_LABELS = {
   belum_dikerjakan: 'Belum dikerjakan',
@@ -34,17 +35,24 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
         const proofPending = order.status_pembayaran === 'menunggu_verifikasi'
         const paid = order.status_pembayaran === 'lunas'
         const canPay = !paid && !proofPending && order.status !== 'diambil'
+        const orderLines = order.rincian_layanan || []
+        const hasLineSpecifications = orderLines.some((line) => line.spesifikasi)
         return <article className="customer-order-card" key={order._id}>
           <div className="customer-order-top">
             <div><span className="eyebrow">{order.kode_pesanan} · {formatDate(order.createdAt)}</span><h2>{STATUS_LABELS[order.status] || order.status}</h2></div>
             <span className={`status-pill status-${order.status === 'belum_dikerjakan' ? 'diterima' : order.status === 'sedang_dikerjakan' ? 'diproses' : order.status}`}>{STATUS_LABELS[order.status] || order.status}</span>
           </div>
           <div className="customer-order-summary">
-            <div><small>LAYANAN</small><strong>{(order.rincian_layanan || []).map((line) => line.nama_layanan || tariff.layanan.find((service) => service.kode === line.kode_layanan)?.nama || line.layanan?.nama || 'Layanan').join(', ')}</strong></div>
-            <div><small>JUMLAH</small><strong>{(order.rincian_layanan || []).map((line) => `${line.jumlah_halaman || line.jumlah} hlm × ${line.jumlah_rangkap || 1}`).join(' · ')}</strong></div>
+            <div><small>LAYANAN</small><strong>{orderLines.map((line) => line.nama_layanan || tariff.layanan.find((service) => service.kode === line.kode_layanan)?.nama || line.layanan?.nama || 'Layanan').join(', ')}</strong></div>
+            <div><small>JUMLAH</small><strong>{orderLines.map((line) => `${line.jumlah_halaman || line.jumlah} hlm × ${line.jumlah_rangkap || 1}`).join(' · ')}</strong></div>
             <div><small>TOTAL</small><strong>{formatCurrency(order.total_biaya)}</strong></div>
           </div>
-          {order.spesifikasi && <div className="order-spec-summary">{Object.entries(order.spesifikasi).map(([key, value]) => <span key={key}>{value.replaceAll('_', ' ')}</span>)}</div>}
+          {hasLineSpecifications
+            ? <div className="order-line-specs">{orderLines.map((line, index) => <div key={`${line.kode_layanan}-${index}`}>
+              <strong>{line.nama_layanan || tariff.layanan.find((service) => service.kode === line.kode_layanan)?.nama || 'Layanan'}{Number.isInteger(line.berkas_index) && order.berkas?.[line.berkas_index] && <small className="order-line-file"> · {order.berkas[line.berkas_index].nama_asli}</small>}</strong>
+              <span>{formatSpecifications(line.spesifikasi, tariff) || '—'}</span>
+            </div>)}</div>
+            : order.spesifikasi && <div className="order-spec-summary">{Object.entries(order.spesifikasi).map(([key, value]) => <span key={key}>{value.replaceAll('_', ' ')}</span>)}</div>}
           {order.catatan && <p className="customer-order-note"><b>Catatan:</b> {order.catatan}</p>}
           <div className="customer-files">
             <strong>File pesanan</strong>

@@ -26,7 +26,7 @@
 .management-delete:hover { color: #a34f42; }
 .stock-quantity { display: grid; justify-items: end; gap: 4px; }
 .stock-quantity > strong { color: #4a5149; font: 500 12px var(--mono); }
-.stock-quantity > strong small { color: #92968e; font: 9px 'DM Sans', 'Segoe UI', sans-serif; }
+.stock-quantity > strong small { color: #92968e; font: 9px 'Poppins', 'Segoe UI', sans-serif; }
 .stock-quantity > span { color: #8d9189; font-size: 8px; }
 .management-footnote { margin: 0; color: #999c95; font-size: 8px; line-height: 1.5; }
 .management-empty { padding: 30px 12px; color: #999c95; background: #faf9f5; border-radius: 4px; text-align: center; font-size: 10px; }
@@ -35,13 +35,13 @@
 .account-inline-form { min-width: 0; width: 100%; display: grid; gap: 9px; }
 .account-inline-fields { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .account-inline-fields label { min-width: 0; display: grid; gap: 5px; color: #777c74; font-size: 8px; }
-.account-inline-fields input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px 'DM Sans', 'Segoe UI', sans-serif; }
+.account-inline-fields input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px 'Poppins', 'Segoe UI', sans-serif; }
 .account-inline-form .role-chip { justify-self: start; }
 .stock-inline-edit-row { grid-template-columns: 31px minmax(0, 1fr); align-items: start; gap: 12px; padding-block: 13px; }
 .stock-inline-form { min-width: 0; display: grid; gap: 9px; }
 .stock-inline-fields { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 9px; }
 .stock-inline-fields label { min-width: 0; display: grid; gap: 5px; color: #777c74; font-size: 8px; }
-.stock-inline-fields input, .stock-inline-fields select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px 'DM Sans', 'Segoe UI', sans-serif; }
+.stock-inline-fields input, .stock-inline-fields select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px 'Poppins', 'Segoe UI', sans-serif; }
 .stock-inline-form .management-row-actions { justify-content: flex-end; }
 .stock-add-inline { grid-template-columns: minmax(0, 1fr); }
 .stock-add-inline .management-add-heading { grid-column: 1; }
@@ -55,7 +55,7 @@
 .modal-close { width: 30px; height: 30px; color: #777c74; background: #f4f3ed; border: 0; border-radius: 50%; font-size: 19px; line-height: 1; }
 .management-form { display: grid; gap: 13px; }
 .management-form > label, .management-form-grid > label { display: grid; gap: 6px; color: #656a63; font-size: 9px; font-weight: 600; }
-.management-form input, .management-form select, .management-form textarea { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: #424840; background: #fff; border: 1px solid #e6e5de; border-radius: 4px; font: 10px 'DM Sans', 'Segoe UI', sans-serif; }
+.management-form input, .management-form select, .management-form textarea { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: #424840; background: #fff; border: 1px solid #e6e5de; border-radius: 4px; font: 10px 'Poppins', 'Segoe UI', sans-serif; }
 .management-form textarea { min-height: 80px; resize: vertical; }
 .management-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .management-form-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 4px; }

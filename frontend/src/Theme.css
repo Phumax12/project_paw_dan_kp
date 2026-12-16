@@ -1,0 +1,538 @@
+:root {
+  --ink: #17324f;
+  --muted: #637b95;
+  --paper: #ffffff;
+  --canvas: #f3f8ff;
+  --line: #dce8f5;
+  --coral: #2563eb;
+  --green: #1675a9;
+  --serif: 'Poppins', 'Segoe UI', sans-serif;
+}
+
+body {
+  color: var(--ink);
+  background: var(--canvas);
+  line-height: 1.55;
+}
+
+.sidebar,
+.portal-sidebar {
+  color: #eff7ff;
+  background: linear-gradient(180deg, #153f6e 0%, #102f52 100%);
+}
+
+.sidebar-brand .brand-light,
+.portal-brand > span:last-child > span {
+  color: #8cc8ff;
+}
+
+.brand-mark {
+  color: #123b68;
+  background: #d7edff;
+}
+
+.nav-item,
+.portal-nav-item {
+  color: #c2d4e8;
+  font-size: 14px;
+}
+
+.nav-item:hover,
+.portal-nav-item:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, .1);
+}
+
+.nav-item.active,
+.portal-nav-item.active {
+  color: #ffffff;
+  background: #24558a;
+  box-shadow: inset 3px 0 #8cc8ff;
+}
+
+.nav-item.active svg,
+.portal-nav-item.active .portal-nav-icon,
+.stat-card-primary .stat-top svg {
+  color: #9bd2ff;
+}
+
+.sidebar-help,
+.portal-sidebar .sidebar-help {
+  border-color: rgba(219, 237, 255, .2);
+}
+
+.profile-block,
+.portal-sidebar .profile-block {
+  border-color: rgba(219, 237, 255, .2);
+}
+
+.profile-copy small,
+.portal-sidebar .profile-copy small {
+  color: #b6cbe1;
+}
+
+.logout-button,
+.portal-sidebar .logout-button {
+  color: #c2d4e8;
+}
+
+.logout-button:hover,
+.portal-sidebar .logout-button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, .12);
+}
+
+.auth-art {
+  color: #f4f9ff;
+  background: linear-gradient(145deg, #194c80, #102f52 75%);
+}
+
+.auth-art-top,
+.art-copy h1,
+.paper-middle {
+  color: #f4f9ff;
+}
+
+.auth-art-top i {
+  font-style: normal;
+}
+
+.printco-brand-lockup {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  min-width: 0;
+  margin: 14px 0;
+}
+
+.printco-hero-logo {
+  display: block;
+  width: min(350px, 100%);
+  max-height: 72px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.auth-page .art-copy h1 {
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(23px, 3vw, 38px);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  white-space: nowrap;
+}
+
+.art-copy h1 em,
+.auth-art-top i,
+.paper-stamp {
+  color: #a9d8ff;
+}
+
+.art-copy p,
+.auth-art-footer,
+.art-caption {
+  color: #c4d9ef;
+}
+
+.paper-back {
+  color: #27669d;
+  background: #d9edff;
+}
+
+.paper-middle {
+  background: #347bb6;
+}
+
+.paper-front {
+  color: #163d66;
+  background: #f5faff;
+}
+
+.paper-rule {
+  background: #bfd7ec;
+}
+
+.auth-art-top i,
+.art-copy h1 em,
+.paper-stamp {
+  color: #a9d8ff;
+}
+
+.art-copy .live-dot,
+.live-dot,
+.tiny-indicator.warm,
+.tiny-indicator.green,
+.note-line {
+  background-color: #69b4f2;
+}
+
+.paper-stamp {
+  border-color: #69b4f2;
+}
+
+.service-icon,
+.empty-icon,
+.upload-symbol,
+.file-chip {
+  color: #28618f;
+  background-color: #e6f2ff;
+}
+
+.spinner {
+  border-color: #d7e8f8;
+  border-top-color: #2563eb;
+}
+
+.search-box:focus-within {
+  border-color: #6ea8e4;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .12);
+}
+
+.auth-panel,
+.auth-page {
+  background: #f3f8ff;
+}
+
+.button-dark,
+.proof-upload {
+  color: #ffffff;
+  background: #174b80;
+}
+
+.button-dark:hover:not(:disabled),
+.proof-upload:hover {
+  background: #23649f;
+  box-shadow: 0 5px 15px rgba(23, 75, 128, .18);
+}
+
+.button-coral {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.button-coral:hover {
+  background: #1d4ed8;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, .2);
+}
+
+.button-quiet {
+  color: #34516f;
+  background: #f1f7ff;
+  border-color: #d5e5f5;
+}
+
+.button-quiet:hover {
+  background: #e6f1fc;
+}
+
+.stat-card-primary,
+.order-submit-bar,
+.payment-config-card,
+.staff-work-action,
+.toast-message {
+  color: #f3f8ff;
+  background: linear-gradient(135deg, #1a4c7e, #12365d);
+  border-color: #1a4c7e;
+}
+
+.records-section,
+.stat-card,
+.customer-card,
+.customer-order-card,
+.admin-order-card,
+.management-modal,
+.record-modal,
+.payment-box,
+.rate-save-bar {
+  border-color: var(--line);
+  box-shadow: 0 5px 20px rgba(31, 74, 117, .045);
+}
+
+.records-table thead,
+.customer-order-summary,
+.admin-order-details,
+.identity-fields > div,
+.customer-service-line,
+.upload-dropzone,
+.selected-files-top,
+.customer-line-fields input,
+.customer-line-fields select,
+.specification-grid select,
+.payment-choice,
+.management-add-inline,
+.staff-info-note,
+.staff-proof,
+.order-estimate {
+  background-color: #f2f7fd;
+}
+
+.record-total,
+.unit-tag,
+.order-spec-summary span,
+.payment-choice-icon,
+.management-row-mark,
+.account-avatar,
+.stock-indicator {
+  color: #28618f;
+  background-color: #e6f2ff;
+}
+
+.payment-choice.selected {
+  background: #f1f7ff;
+  border-color: #80b7ef;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, .09);
+}
+
+.payment-choice.selected > i {
+  border-color: #2563eb;
+}
+
+.status-diproses,
+.identity-lock,
+.role-chip {
+  color: #245b8d;
+  background: #e6f2ff;
+}
+
+.status-selesai,
+.payment-confirmed {
+  color: #17658b;
+  background: #e6f5fb;
+}
+
+.auth-switch button,
+.text-action,
+.add-line-button,
+.admin-order-heading a,
+.staff-back-button {
+  color: #245f9e;
+}
+
+.auth-switch button:hover,
+.add-line-button:hover:not(:disabled),
+.staff-back-button:hover {
+  color: #174b80;
+}
+
+.auth-eyebrow {
+  color: #2868a8;
+}
+
+.auth-card h2,
+.welcome-row h1,
+.records-heading h2,
+.card-heading h2,
+.management-section-heading h2,
+.management-modal-heading h2,
+.staff-work-header h2,
+.empty-state h3 {
+  color: #17324f;
+  font-weight: 700;
+}
+
+.welcome-row p,
+.management-section-heading p,
+.auth-intro,
+.card-heading p,
+.staff-work-header p,
+.empty-state p,
+.customer-empty p {
+  color: #637b95;
+}
+
+.record-form input:focus,
+.record-form select:focus,
+.auth-form input:focus {
+  border-color: #6ea8e4;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+.record-form input,
+.record-form select,
+.auth-form input,
+.management-form input,
+.management-form select,
+.management-form textarea,
+.customer-line-fields input,
+.customer-line-fields select,
+.specification-grid select,
+.account-inline-fields input,
+.stock-inline-fields input,
+.stock-inline-fields select {
+  border-color: #cfdeed;
+}
+
+.today-date,
+.eyebrow,
+.portal-nav-label,
+.sidebar-caption {
+  color: #7188a1;
+}
+
+.sidebar-caption,
+.portal-nav-label {
+  color: #a9c1db;
+}
+
+.mobile-logout {
+  color: #245f9e;
+  font-size: 13px;
+}
+
+.management-overlay,
+.modal-backdrop {
+  background: rgba(13, 36, 61, .52);
+}
+
+.toast-message {
+  border-color: #2b5b88;
+  box-shadow: 0 10px 30px rgba(16, 47, 82, .2);
+}
+
+.app-shell p,
+.portal-shell p,
+.auth-page p {
+  font-size: max(13px, .9em);
+  line-height: 1.6;
+}
+
+.app-shell small,
+.portal-shell small,
+.auth-page small {
+  font-size: max(12px, .86em);
+  line-height: 1.45;
+}
+
+.app-shell label,
+.portal-shell label,
+.auth-page label {
+  font-size: max(13px, .86em);
+}
+
+.app-shell .eyebrow,
+.portal-shell .eyebrow,
+.auth-page .eyebrow,
+.app-shell .today-date,
+.portal-shell .today-date,
+.app-shell .breadcrumbs,
+.portal-shell .breadcrumbs,
+.app-shell .stat-top,
+.app-shell .stat-foot,
+.app-shell .primary-cell,
+.app-shell .secondary-cell,
+.app-shell .service-cell,
+.app-shell .quantity-cell,
+.app-shell .date-cell,
+.app-shell .status-pill,
+.app-shell .unit-tag,
+.app-shell .used-count,
+.app-shell .table-footer,
+.app-shell .management-summary,
+.app-shell .management-footnote,
+.app-shell .management-empty,
+.app-shell .role-chip,
+.app-shell .origin-chip,
+.app-shell .file-download,
+.app-shell .payment-status,
+.portal-shell .management-summary,
+.portal-shell .management-footnote,
+.portal-shell .management-empty,
+.portal-shell .role-chip,
+.portal-shell .origin-chip,
+.portal-shell .file-download,
+.portal-shell .payment-status,
+.portal-shell .portal-nav-item,
+.app-shell .nav-item,
+.portal-shell .portal-nav-item {
+  font-size: max(12px, .86em);
+}
+
+.app-shell .footer-note,
+.portal-shell .page-footer,
+.auth-page .auth-note,
+.auth-page .art-caption,
+.auth-page .auth-art-footer {
+  font-size: 11px;
+}
+
+.portal-shell .portal-sidebar .profile-copy small,
+.app-shell .profile-copy small {
+  font-size: 12px;
+}
+
+.portal-shell .portal-content > .welcome-row p,
+.app-shell .content-wrap > .welcome-row p {
+  font-size: 13px;
+}
+
+.app-shell .records-table th,
+.app-shell .records-table td,
+.portal-shell .customer-order-summary,
+.portal-shell .admin-order-details,
+.portal-shell .identity-fields,
+.portal-shell .customer-service-line,
+.portal-shell .payment-choice,
+.portal-shell .rate-row,
+.portal-shell .option-rate-row,
+.portal-shell .management-row,
+.portal-shell .service-inline-row {
+  font-size: 13px;
+}
+
+.portal-shell .customer-order-summary strong,
+.portal-shell .admin-order-details p,
+.portal-shell .service-line-title strong,
+.portal-shell .management-row-main strong,
+.portal-shell .management-value,
+.portal-shell .rate-row > span strong,
+.portal-shell .option-rate-group legend {
+  font-size: 13px;
+}
+
+.app-shell button,
+.app-shell input,
+.app-shell select,
+.app-shell textarea,
+.portal-shell button,
+.portal-shell input,
+.portal-shell select,
+.portal-shell textarea,
+.auth-page button,
+.auth-page input,
+.auth-page select,
+.auth-page textarea {
+  font-family: inherit;
+  font-size: max(13px, .86em);
+}
+
+.app-shell .button,
+.portal-shell .button,
+.auth-page .button {
+  min-height: 40px;
+  font-size: max(13px, .86em);
+}
+
+.auth-page .paper-middle small {
+  font-size: 10px;
+}
+
+.auth-page .paper-stamp small {
+  font-size: 8px;
+}
+
+@media (max-width: 760px) {
+  .auth-art {
+    background: linear-gradient(145deg, #194c80, #102f52 75%);
+  }
+}
+
+@media (max-width: 520px) {
+  .printco-hero-logo {
+    width: min(300px, 100%);
+  }
+
+  .auth-page .art-copy h1 {
+    font-size: clamp(18px, 6vw, 24px);
+  }
+}

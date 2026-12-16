@@ -5,16 +5,6 @@ const kontakSchema = new mongoose.Schema({
   email: String,
 }, { _id: false });
 
-const rincianLayananSchema = new mongoose.Schema({
-  kode_layanan: { type: String, trim: true },
-  nama_layanan: { type: String, trim: true },
-  jumlah_halaman: { type: Number, min: 1 },
-  jumlah_rangkap: { type: Number, min: 1 },
-  // Field ini tetap dipakai untuk membaca dokumen lama.
-  layanan: { type: mongoose.Schema.Types.ObjectId, ref: 'LayananPrint' },
-  jumlah: { type: Number, min: 1 },
-});
-
 const spesifikasiSchema = new mongoose.Schema({
   ukuran_kertas: String,
   warna: String,
@@ -23,6 +13,18 @@ const spesifikasiSchema = new mongoose.Schema({
   jilid: String,
   laminasi_cover: String,
 }, { _id: false });
+
+const rincianLayananSchema = new mongoose.Schema({
+  kode_layanan: { type: String, trim: true },
+  nama_layanan: { type: String, trim: true },
+  jumlah_halaman: { type: Number, min: 1 },
+  jumlah_rangkap: { type: Number, min: 1 },
+  berkas_index: { type: Number, min: 0 },
+  spesifikasi: { type: spesifikasiSchema, default: undefined },
+  // Field ini tetap dipakai untuk membaca dokumen lama.
+  layanan: { type: mongoose.Schema.Types.ObjectId, ref: 'LayananPrint' },
+  jumlah: { type: Number, min: 1 },
+});
 
 const fileSchema = new mongoose.Schema({
   nama_asli: { type: String, required: true },

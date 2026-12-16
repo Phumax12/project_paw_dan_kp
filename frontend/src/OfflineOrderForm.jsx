@@ -15,7 +15,7 @@ export default function OfflineOrderForm({ token, tariff, onCreated }) {
   const [paid, setPaid] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const total = useMemo(() => estimateTotal(lines, specs, tariff), [lines, specs, tariff])
+  const total = useMemo(() => estimateTotal(lines, tariff, specs), [lines, specs, tariff])
   const ready = lines.every((line) => tariff.layanan.some((service) => (
     service.kode === line.kode_layanan && service.harga_per_unit > 0
   )))

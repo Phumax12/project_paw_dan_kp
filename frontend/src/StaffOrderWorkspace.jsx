@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { downloadFile, fetchProtectedFile, formatCurrency, formatDate } from './api'
 import { STATUS_LABELS } from './orderStatuses'
+import { formatSpecifications } from './orderPricing'
 
 export default function StaffOrderWorkspace({ order, token, tariff, onBack, onUpdate }) {
   const [previewUrl, setPreviewUrl] = useState('')
@@ -14,6 +15,7 @@ export default function StaffOrderWorkspace({ order, token, tariff, onBack, onUp
   const lines = (order.rincian_layanan || []).map((line) => ({
     ...line,
     nama: line.nama_layanan || tariff.layanan.find((service) => service.kode === line.kode_layanan)?.nama || line.layanan?.nama || 'Layanan lama',
+    nama_berkas: Number.isInteger(line.berkas_index) ? order.berkas?.[line.berkas_index]?.nama_asli : null,
   }))
 
   useEffect(() => () => {
@@ -70,11 +72,10 @@ export default function StaffOrderWorkspace({ order, token, tariff, onBack, onUp
       <section className="customer-card staff-work-section">
         <div className="card-heading"><div><span className="eyebrow">03 / RINCIAN CETAK</span><h2>Instruksi pekerjaan</h2></div><strong className="staff-order-total">{formatCurrency(order.total_biaya)}</strong></div>
         <div className="admin-order-details">
-          <div><small>LAYANAN</small>{lines.map((line, index) => <p key={`${line.kode_layanan}-${index}`}>{line.nama} <span>{line.jumlah_halaman || line.jumlah || 1} halaman × {line.jumlah_rangkap || 1} rangkap</span></p>)}</div>
-          <div><small>SPESIFIKASI</small><p>{order.spesifikasi ? Object.entries(order.spesifikasi).map(([key, value]) => {
-            const group = tariff.opsi.find((option) => option.kode === key)
-            return group?.pilihan.find((choice) => choice.kode === value)?.nama || value.replaceAll('_', ' ')
-          }).join(' · ') : 'Pesanan lama'}</p></div>
+          <div><small>LAYANAN</small>{lines.map((line, index) => <p key={`${line.kode_layanan}-${index}`}>{line.nama}{line.nama_berkas && <small className="order-line-file"> · {line.nama_berkas}</small>} <span>{line.jumlah_halaman || line.jumlah || 1} halaman × {line.jumlah_rangkap || 1} rangkap</span></p>)}</div>
+          <div><small>SPESIFIKASI</small>{lines.some((line) => line.spesifikasi)
+            ? lines.map((line, index) => <p key={`${line.kode_layanan}-${index}`}>{line.nama}{line.nama_berkas && <small className="order-line-file"> · {line.nama_berkas}</small>} <span>{formatSpecifications(line.spesifikasi, tariff) || '—'}</span></p>)
+            : <p>{order.spesifikasi ? formatSpecifications(order.spesifikasi, tariff) : 'Pesanan lama'}</p>}</div>
           <div><small>METODE PEMBAYARAN</small><p>{order.metode_pembayaran === 'qris' ? 'QRIS' : order.metode_pembayaran === 'tunai' ? 'Tunai' : 'Transfer bank'}</p></div>
         </div>
         {order.catatan && <p className="admin-note"><b>Catatan pelanggan:</b> {order.catatan}</p>}

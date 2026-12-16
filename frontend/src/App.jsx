@@ -5,6 +5,7 @@ import CustomerPortal from './CustomerPortal'
 import { apiRequest, TOKEN_KEY } from './api'
 import './App.css'
 import './Portal.css'
+import './Theme.css'
 
 export default function App() {
   const [initialToken] = useState(() => localStorage.getItem(TOKEN_KEY))

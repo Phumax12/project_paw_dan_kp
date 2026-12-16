@@ -61,7 +61,7 @@
 .stat-card-primary .stat-top { color: #bec3b7; }
 .stat-card-primary .stat-top svg { color: #e8896d; }
 .stat-number { position: relative; z-index: 1; margin-top: 10px; font: 500 31px/1 var(--serif); letter-spacing: -.5px; }
-.stat-number small { color: #999d95; font: 10px 'DM Sans', sans-serif; letter-spacing: 0; }
+.stat-number small { color: #999d95; font: 10px 'Poppins', sans-serif; letter-spacing: 0; }
 .stat-card-primary .stat-number small { color: #bbc0b6; }
 .stat-foot { position: relative; z-index: 1; margin-top: 13px; color: #949890; font-size: 10px; }
 .stat-card-primary .stat-foot { color: #b7bdb2; }
@@ -93,7 +93,7 @@
 .secondary-cell { margin-top: 4px; color: #989b94; font-size: 10px; }
 .service-cell { color: #686e67; font-size: 10px; }
 .quantity-cell { color: #454a45; font: 11px var(--mono); }
-.quantity-cell small { color: #9b9e97; font: 9px 'DM Sans', sans-serif; }
+.quantity-cell small { color: #9b9e97; font: 9px 'Poppins', sans-serif; }
 .date-cell { color: #82867e; font-size: 10px; }
 .status-pill { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 3px; font-size: 9px; text-transform: capitalize; }
 .status-diterima { color: #9b7041; background: #f7efdf; }

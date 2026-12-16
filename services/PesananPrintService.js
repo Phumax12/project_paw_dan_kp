@@ -20,45 +20,75 @@ const cekJumlah = (value, label, maksimum) => {
   return number;
 };
 
-function ambilRincian(body, tarif) {
+function ambilRincian(body, tarif, jumlahBerkas) {
   if (!Array.isArray(body.rincian_layanan) || body.rincian_layanan.length === 0) {
     throw errorHttp(400, 'Pilih minimal satu layanan');
   }
-  if (body.rincian_layanan.length > tarif.layanan.length) {
+  const memakaiAsosiasiBerkas = Number.isInteger(jumlahBerkas) && jumlahBerkas > 1;
+  const jumlahMaksimumRincian = tarif.layanan.length * (memakaiAsosiasiBerkas ? jumlahBerkas : 1);
+  if (body.rincian_layanan.length > jumlahMaksimumRincian) {
     throw errorHttp(400, 'Jumlah jenis layanan melebihi batas');
   }
 
+  const memakaiSpesifikasiPerLayanan = body.rincian_layanan.some((item) => item
+    && Object.prototype.hasOwnProperty.call(item, 'spesifikasi'));
+  if (memakaiSpesifikasiPerLayanan && body.rincian_layanan.some((item) => !item
+    || !Object.prototype.hasOwnProperty.call(item, 'spesifikasi'))) {
+    throw errorHttp(400, 'Lengkapi pilihan spesifikasi untuk setiap layanan');
+  }
+
   const sudahDipilih = new Set();
-  return body.rincian_layanan.map((item) => {
+  const berkasDenganLayanan = new Set();
+  const rincianLayanan = body.rincian_layanan.map((item) => {
     if (!item || typeof item !== 'object') {
       throw errorHttp(400, 'Rincian layanan tidak valid');
+    }
+    if (memakaiAsosiasiBerkas && (!Number.isInteger(item.berkas_index)
+      || item.berkas_index < 0 || item.berkas_index >= jumlahBerkas)) {
+      throw errorHttp(400, 'Setiap layanan harus terhubung dengan file yang valid');
+    }
+    if (!memakaiAsosiasiBerkas && item.berkas_index !== undefined
+      && (!Number.isInteger(item.berkas_index) || item.berkas_index !== 0)) {
+      throw errorHttp(400, 'Indeks file tidak valid');
     }
     const layananTerpilih = tarif.layanan.find((layanan) => layanan.kode === item.kode_layanan);
     if (!layananTerpilih) {
       throw errorHttp(400, 'Jenis layanan tidak valid');
     }
-    if (sudahDipilih.has(item.kode_layanan)) {
+    const asosiasi = memakaiAsosiasiBerkas ? item.berkas_index : 'pesanan';
+    const kunciPilihan = `${asosiasi}:${item.kode_layanan}`;
+    if (sudahDipilih.has(kunciPilihan)) {
       throw errorHttp(400, 'Jenis layanan yang sama tidak boleh dipilih dua kali');
     }
-    sudahDipilih.add(item.kode_layanan);
+    sudahDipilih.add(kunciPilihan);
+    if (memakaiAsosiasiBerkas) berkasDenganLayanan.add(item.berkas_index);
 
-    return {
+    const rincian = {
       kode_layanan: item.kode_layanan,
       nama_layanan: layananTerpilih.nama,
       jumlah_halaman: cekJumlah(item.jumlah_halaman, 'Jumlah halaman', BATAS_HALAMAN),
       jumlah_rangkap: cekJumlah(item.jumlah_rangkap, 'Jumlah rangkap', BATAS_RANGKAP),
     };
+    if (Number.isInteger(item.berkas_index)) rincian.berkas_index = item.berkas_index;
+    if (memakaiSpesifikasiPerLayanan) {
+      rincian.spesifikasi = validasiSpesifikasi(item.spesifikasi, tarif);
+    }
+    return rincian;
   });
+  if (memakaiAsosiasiBerkas && berkasDenganLayanan.size !== jumlahBerkas) {
+    throw errorHttp(400, 'Pilih minimal satu layanan untuk setiap file');
+  }
+  return rincianLayanan;
 }
 
-function ambilSpesifikasi(body, tarif) {
-  if (!body.spesifikasi || typeof body.spesifikasi !== 'object') {
+function validasiSpesifikasi(nilaiSpesifikasi, tarif) {
+  if (!nilaiSpesifikasi || typeof nilaiSpesifikasi !== 'object' || Array.isArray(nilaiSpesifikasi)) {
     throw errorHttp(400, 'Lengkapi pilihan spesifikasi cetak');
   }
 
   const spesifikasi = {};
   for (const grup of OPSI_DASAR) {
-    const nilai = body.spesifikasi[grup.kode];
+    const nilai = nilaiSpesifikasi[grup.kode];
     if (!grup.pilihan.some((pilihan) => pilihan.kode === nilai)
       || !tarif.opsi.some((opsi) => opsi.kode === grup.kode && opsi.pilihan.some((pilihan) => pilihan.kode === nilai))) {
       throw errorHttp(400, `Pilihan ${grup.nama.toLowerCase()} tidak valid`);
@@ -68,10 +98,12 @@ function ambilSpesifikasi(body, tarif) {
   return spesifikasi;
 }
 
+function ambilSpesifikasi(body, tarif) {
+  return validasiSpesifikasi(body.spesifikasi, tarif);
+}
+
 function hitungTotal(rincian, spesifikasi, tarif) {
   let total = 0;
-  let jumlahHalaman = 0;
-  let jumlahRangkap = 0;
 
   for (const item of rincian) {
     const definisi = tarif.layanan.find((layanan) => layanan.kode === item.kode_layanan);
@@ -82,15 +114,17 @@ function hitungTotal(rincian, spesifikasi, tarif) {
       ? item.jumlah_halaman * item.jumlah_rangkap
       : item.jumlah_rangkap;
     total += definisi.harga_per_unit * unit;
-    jumlahHalaman += item.jumlah_halaman * item.jumlah_rangkap;
-    jumlahRangkap += item.jumlah_rangkap;
-  }
 
-  for (const grup of tarif.opsi) {
-    const pilihanTerpilih = grup.pilihan.find((pilihan) => pilihan.kode === spesifikasi[grup.kode]);
-    if (!pilihanTerpilih) throw errorHttp(400, `Tarif ${grup.nama} tidak ditemukan`);
-    const unit = grup.basis === 'halaman' ? jumlahHalaman : jumlahRangkap;
-    total += pilihanTerpilih.harga_tambahan * unit;
+    const spesifikasiItem = item.spesifikasi || spesifikasi;
+    if (!spesifikasiItem) throw errorHttp(400, 'Lengkapi pilihan spesifikasi cetak');
+    for (const grup of tarif.opsi) {
+      const pilihanTerpilih = grup.pilihan.find((pilihan) => pilihan.kode === spesifikasiItem[grup.kode]);
+      if (!pilihanTerpilih) throw errorHttp(400, `Tarif ${grup.nama} tidak ditemukan`);
+      const unitOpsi = grup.basis === 'halaman'
+        ? item.jumlah_halaman * item.jumlah_rangkap
+        : item.jumlah_rangkap;
+      total += pilihanTerpilih.harga_tambahan * unitOpsi;
+    }
   }
 
   if (!Number.isSafeInteger(total) || total < 1) {

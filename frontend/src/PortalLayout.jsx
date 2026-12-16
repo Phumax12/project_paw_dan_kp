@@ -4,9 +4,9 @@ export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabCha
   return (
     <div className="portal-shell">
       <aside className="portal-sidebar">
-        <a className="portal-brand" href="#ruang" aria-label="Ruang Cetak">
+        <a className="portal-brand" href="#printco" aria-label="Print.co">
           <span className="brand-mark">▤</span>
-          <span>ruang<span>cetak</span><small>PRINT WORKSPACE</small></span>
+          <span>Print<span>.co</span><small>PRINT WORKSPACE</small></span>
         </a>
         <span className="portal-nav-label">{user.role === 'admin' ? 'PENGELOLAAN' : user.role === 'pegawai' ? 'RUANG PEGAWAI' : 'AKUN PELANGGAN'}</span>
         <nav className="portal-nav" aria-label="Navigasi ruang kerja">
@@ -20,7 +20,7 @@ export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabCha
           <div className="profile-block">
             <span className="avatar">{(user.username || 'R').slice(0, 1).toUpperCase()}</span>
             <div className="profile-copy"><b>{user.username}</b><small>{user.role === 'admin' ? 'Pemilik / Admin' : user.role === 'pegawai' ? 'Pegawai toko' : user.no_whatsapp || 'Pelanggan'}</small></div>
-            <button className="logout-button" onClick={onLogout} aria-label="Keluar">↗</button>
+            <button className="logout-button" onClick={onLogout} aria-label="Log out">↗</button>
           </div>
         </div>
       </aside>
@@ -28,17 +28,17 @@ export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabCha
         <header className="portal-topbar">
         <div className="portal-topbar-leading">
           {showBackButton && canGoBack && <button type="button" className="history-back-button" onClick={onBack} aria-label="Kembali ke halaman sebelumnya">← Kembali</button>}
-          <div className="breadcrumbs"><span>Ruang Cetak</span><b>/</b><strong>{tabs.find((tab) => tab.id === activeTab)?.label}</strong></div>
+          <div className="breadcrumbs"><span>Print.co</span><b>/</b><strong>{tabs.find((tab) => tab.id === activeTab)?.label}</strong></div>
         </div>
-          <div className="topbar-right"><button className="mobile-logout" onClick={onLogout}>Keluar ↗</button><span className="today-date">{formatDate(new Date())}</span><span className="topbar-divider" /><span className="avatar avatar-small">{(user.username || 'R').slice(0, 1).toUpperCase()}</span></div>
+          <div className="topbar-right"><button className="mobile-logout" onClick={onLogout}>Log out ↗</button><span className="today-date">{formatDate(new Date())}</span><span className="topbar-divider" /><span className="avatar avatar-small">{(user.username || 'R').slice(0, 1).toUpperCase()}</span></div>
         </header>
         <div className="portal-content">
           <div className="welcome-row">
-            <div><span className="eyebrow"><span className="live-dot" /> RUANG KERJA {user.role === 'admin' ? 'ADMIN' : user.role === 'pegawai' ? 'PEGAWAI' : 'PELANGGAN'}</span><h1>{title}</h1><p>{description}</p></div>
+            <div>{(user.role === 'admin' || user.role === 'pegawai') && <span className="eyebrow"><span className="live-dot" /> RUANG KERJA {user.role === 'admin' ? 'ADMIN' : 'PEGAWAI'}</span>}<h1>{title}</h1><p>{description}</p></div>
             {action}
           </div>
           {children}
-          <footer className="page-footer"><span>RUANG CETAK <i>STUDIO</i> © {new Date().getFullYear()}</span><span>MADE FOR THE LOVE OF PAPER <b>✳</b></span></footer>
+          <footer className="page-footer"><span>PRINT.CO <i>STUDIO</i> © {new Date().getFullYear()}</span><span>MADE FOR THE LOVE OF PAPER <b>✳</b></span></footer>
         </div>
       </main>
     </div>

@@ -1,6 +1,6 @@
-# Ruang Cetak — Frontend
+# Print.co — Frontend
 
-Frontend React untuk pelanggan dan admin Ruang Cetak.
+Frontend React untuk pelanggan dan admin Print.co.
 
 ## Menjalankan aplikasi
 
@@ -24,6 +24,8 @@ Atur `VITE_API_URL` untuk mengubah alamat API backend.
 Tarif bawaan adalah harga percobaan: print Rp500/halaman, fotokopi Rp300/halaman, scan Rp1.000/halaman, dan jilid Rp5.000/rangkap, ditambah opsi cetak yang dipilih. Tarif ini dapat diedit oleh admin. Database pengembangan lama yang tarifnya masih seluruhnya nol akan memakai harga percobaan; tarif yang telah diubah admin tidak ditimpa. Untuk menyiapkan barang contoh di database lokal, jalankan `npm run seed:demo` dari folder utama. Barang DEMO ditambahkan hanya jika belum ada dan stok yang sudah ada tidak diubah. Data bank/QRIS bawaan adalah demo dan bukan instruksi pembayaran nyata; ubah melalui variabel `PAYMENT_*` di `.env` sebelum menerima pembayaran.
 
 Unggahan disimpan privat pada folder `uploads/pesanan` di server lokal. Batasnya 20 file, 20 MB per file, dan 100 MB total per pesanan. Penyimpanan lokal hanya cocok untuk pengembangan; gunakan object storage persisten sebelum deploy ke serverless/Vercel.
+
+Jumlah halaman dihitung otomatis saat file dipilih: PDF dihitung dari jumlah halaman aslinya, gambar PNG/JPG dihitung satu halaman, dan dokumen Word/Excel/PowerPoint dirender ke PDF menggunakan LibreOffice. LibreOffice harus terpasang pada mesin backend; bila executable tidak ada di `PATH`, atur `LIBREOFFICE_PATH` ke lokasi `soffice.com` (Windows) atau `soffice` (Linux). Backend menghitung ulang halaman ketika pesanan dibuat agar total biaya memakai jumlah yang benar.
 
 API menggunakan `rincian_layanan` untuk daftar layanan, `spesifikasi` untuk opsi cetak, dan `bukti_pembayaran` untuk metadata bukti. Pesanan lama satu-layanan masih dapat dibaca admin.
 

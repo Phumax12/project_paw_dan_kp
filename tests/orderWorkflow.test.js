@@ -5,6 +5,8 @@ const PesananPrint = require('../models/PesananPrintModel');
 const TarifPrint = require('../models/TarifPrintModel');
 const User = require('../models/userModel');
 const { DEFAULT_TARIF } = require('../config/printCatalog');
+const { ambilRincian, hitungTotal } = require('../services/PesananPrintService');
+const penghitungHalaman = require('../services/PenghitungHalamanService');
 const pesananController = require('../controllers/PesananPrintController');
 const pesananAdminController = require('../controllers/PesananAdminController');
 const tarifController = require('../controllers/TarifPrintController');
@@ -34,12 +36,14 @@ test('creates an owned order with an automatic code and server-calculated total'
     create: PesananPrint.create,
     getTariff: TarifPrint.getOrCreateDefault,
     findUser: User.findById,
+    countPages: penghitungHalaman.hitungHalamanSemua,
   };
   t.after(() => {
     Counter.findOneAndUpdate = originals.counter;
     PesananPrint.create = originals.create;
     TarifPrint.getOrCreateDefault = originals.getTariff;
     User.findById = originals.findUser;
+    penghitungHalaman.hitungHalamanSemua = originals.countPages;
   });
 
   const tariff = {
@@ -58,6 +62,7 @@ test('creates an owned order with an automatic code and server-calculated total'
   };
   TarifPrint.getOrCreateDefault = async () => tariff;
   User.findById = () => ({ select: async () => customer });
+  penghitungHalaman.hitungHalamanSemua = async () => [4];
 
   const response = {
     status(code) { this.statusCode = code; return this; },
@@ -67,7 +72,7 @@ test('creates an owned order with an automatic code and server-calculated total'
     user: { id: customer._id, role: 'user' },
     body: {
       order: JSON.stringify({
-        rincian_layanan: [{ kode_layanan: 'print', jumlah_halaman: 4, jumlah_rangkap: 2 }],
+        rincian_layanan: [{ kode_layanan: 'print', jumlah_halaman: 1, jumlah_rangkap: 2 }],
         spesifikasi: Object.fromEntries(DEFAULT_TARIF.opsi.map((item) => [item.kode, item.pilihan[0].kode])),
         catatan: 'Cetak dengan rapi',
         metode_pembayaran: 'transfer_bank',
@@ -85,8 +90,73 @@ test('creates an owned order with an automatic code and server-calculated total'
   assert.match(saved.kode_pesanan, /^PSN-\d{8}-0012$/);
   assert.equal(saved.pemilik, customer._id);
   assert.equal(saved.total_biaya, 4000);
+  assert.equal(saved.rincian_layanan[0].jumlah_halaman, 4);
   assert.equal(saved.status, 'belum_dikerjakan');
   assert.equal(saved.berkas[0].nama_asli, 'dokumen.pdf');
+});
+
+test('stores and prices print specifications independently for each service', async () => {
+  const defaultSpecs = Object.fromEntries(DEFAULT_TARIF.opsi.map((group) => [group.kode, group.pilihan[0].kode]));
+  const colorLargeSpecs = { ...defaultSpecs, ukuran_kertas: 'a3', warna: 'warna' };
+  const rincian = ambilRincian({
+    rincian_layanan: [
+      { kode_layanan: 'print', jumlah_halaman: 2, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
+      { kode_layanan: 'fotokopi', jumlah_halaman: 3, jumlah_rangkap: 2, spesifikasi: colorLargeSpecs },
+    ],
+  }, DEFAULT_TARIF);
+
+  assert.equal(hitungTotal(rincian, undefined, DEFAULT_TARIF), 11800);
+  const order = new PesananPrint({
+    kode_pesanan: 'PSN-20261216-0001',
+    nama_pelanggan: 'Nina',
+    rincian_layanan: rincian,
+  });
+  await order.validate();
+  assert.equal(order.rincian_layanan[1].spesifikasi.warna, 'warna');
+  assert.throws(() => ambilRincian({
+    rincian_layanan: [
+      { kode_layanan: 'print', jumlah_halaman: 1, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
+      { kode_layanan: 'fotokopi', jumlah_halaman: 1, jumlah_rangkap: 1 },
+    ],
+  }, DEFAULT_TARIF), /Lengkapi pilihan spesifikasi untuk setiap layanan/);
+});
+
+test('associates services with files and permits a service once per file', async () => {
+  const defaultSpecs = Object.fromEntries(DEFAULT_TARIF.opsi.map((group) => [group.kode, group.pilihan[0].kode]));
+  const rincian = ambilRincian({
+    rincian_layanan: [
+      { kode_layanan: 'print', berkas_index: 0, jumlah_halaman: 2, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
+      { kode_layanan: 'print', berkas_index: 1, jumlah_halaman: 3, jumlah_rangkap: 2, spesifikasi: defaultSpecs },
+    ],
+  }, DEFAULT_TARIF, 2);
+
+  assert.deepEqual(rincian.map((item) => item.berkas_index), [0, 1]);
+  assert.equal(
+    hitungTotal(rincian, undefined, DEFAULT_TARIF),
+    rincian.reduce((total, item) => total + hitungTotal([item], undefined, DEFAULT_TARIF), 0),
+  );
+  const order = new PesananPrint({
+    kode_pesanan: 'PSN-20261216-0002',
+    nama_pelanggan: 'Nina',
+    berkas: [
+      { nama_asli: 'satu.pdf', kunci_simpan: 'a'.repeat(40), mime_type: 'application/pdf', ukuran_byte: 1 },
+      { nama_asli: 'dua.pdf', kunci_simpan: 'b'.repeat(40), mime_type: 'application/pdf', ukuran_byte: 1 },
+    ],
+    rincian_layanan: rincian,
+  });
+  await order.validate();
+  assert.equal(order.rincian_layanan[1].berkas_index, 1);
+  assert.throws(() => ambilRincian({
+    rincian_layanan: [
+      { kode_layanan: 'print', berkas_index: 0, jumlah_halaman: 1, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
+      { kode_layanan: 'print', berkas_index: 0, jumlah_halaman: 1, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
+    ],
+  }, DEFAULT_TARIF, 2), /Jenis layanan yang sama tidak boleh dipilih dua kali/);
+  assert.throws(() => ambilRincian({
+    rincian_layanan: [
+      { kode_layanan: 'print', berkas_index: 0, jumlah_halaman: 1, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
+    ],
+  }, DEFAULT_TARIF, 2), /Pilih minimal satu layanan untuk setiap file/);
 });
 
 test('customer order list is scoped to the authenticated account', async (t) => {

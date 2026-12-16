@@ -5,7 +5,7 @@ import useBrowserHistory from './useBrowserHistory'
 const PrinterMark = () => <span className="brand-mark" aria-hidden="true">▤</span>
 
 export default function AuthScreen({ onAuthenticated }) {
-  const { view: mode, navigate, replace, goBack, canGoBack } = useBrowserHistory('login', '__ruangCetakAuth')
+  const { view: mode, navigate, replace } = useBrowserHistory('login', '__ruangCetakAuth')
   const [form, setForm] = useState({ username: '', no_whatsapp: '', password: '' })
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -52,11 +52,14 @@ export default function AuthScreen({ onAuthenticated }) {
 
   return (
     <main className="auth-page">
-      <section className="auth-art" aria-label="Ruang Cetak">
-        <div className="auth-art-top"><PrinterMark /><span>RUANG CETAK <i>STUDIO</i></span></div>
+      <section className="auth-art" aria-label="Print.co">
+        <div className="auth-art-top"><PrinterMark /><span>Print<i>.co</i></span></div>
         <div className="art-copy">
           <span className="eyebrow"><span className="live-dot" /> WORKSHOP PRINTING • EST. 2024</span>
-          <h1>Ide bagus<br />pantas <em>dicetak.</em></h1>
+          <div className="printco-brand-lockup">
+            <img className="printco-hero-logo" src="/printco-logo.png" alt="Logo Print.co" />
+            <h1>Send, Print, Done</h1>
+          </div>
           <p>Ruang kerja kecil untuk mengelola setiap pesanan, dari lembar pertama hingga selesai.</p>
         </div>
         <div className="paper-stack" aria-hidden="true">
@@ -69,10 +72,8 @@ export default function AuthScreen({ onAuthenticated }) {
       </section>
       <section className="auth-panel">
         <div className="auth-card">
-          <span className="eyebrow auth-eyebrow">{mode === 'login' ? 'SENANG MELIHATMU LAGI' : 'MULAI DARI SINI'}</span>
-          <h2>{mode === 'login' ? 'Masuk ke ruangmu.' : 'Buat akun baru.'}</h2>
+          <h2>{mode === 'login' ? 'Login' : 'Register'}</h2>
           <p className="auth-intro">{mode === 'login' ? 'Satu tempat untuk semua pekerjaan cetakmu.' : 'Buat akun pelanggan hanya dengan tiga data.'}</p>
-          {mode === 'register' && canGoBack && <button type="button" className="auth-back-button" onClick={goBack}>← Kembali ke masuk</button>}
           <form onSubmit={submit} className="auth-form">
             <label htmlFor="username">Nama akun</label>
             <input id="username" autoComplete="username" minLength="3" required value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} placeholder="Nama akun Anda" />

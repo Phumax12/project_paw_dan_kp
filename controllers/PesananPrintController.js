@@ -4,6 +4,7 @@ const TarifPrint = require('../models/TarifPrintModel');
 const User = require('../models/userModel');
 const { hapusBerkasPesanan } = require('../middlewares/uploadPesanan');
 const { errorHttp } = require('../middlewares/errorHandler');
+const penghitungHalaman = require('../services/PenghitungHalamanService');
 const {
   buatKodePesanan,
   filterMilikPengguna,
@@ -27,10 +28,18 @@ exports.create = async (req, res) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw errorHttp(400, 'Data pesanan tidak valid');
     }
+    if (!req.files?.length) throw errorHttp(400, 'Unggah minimal satu file yang akan dicetak');
 
     const tarif = await TarifPrint.getOrCreateDefault();
-    const rincian_layanan = ambilRincian(body, tarif);
-    const spesifikasi = ambilSpesifikasi(body, tarif);
+    const rincianAwal = ambilRincian(body, tarif, req.files.length);
+    const jumlahHalamanBerkas = await penghitungHalaman.hitungHalamanSemua(req.files);
+    const rincian_layanan = rincianAwal.map((item) => ({
+      ...item,
+      jumlah_halaman: jumlahHalamanBerkas[item.berkas_index ?? 0],
+    }));
+    const spesifikasi = rincian_layanan.some((item) => item.spesifikasi)
+      ? undefined
+      : ambilSpesifikasi(body, tarif);
     const total_biaya = hitungTotal(rincian_layanan, spesifikasi, tarif);
     if (!['transfer_bank', 'qris'].includes(body.metode_pembayaran)) {
       throw errorHttp(400, 'Pilih metode pembayaran');
@@ -38,8 +47,6 @@ exports.create = async (req, res) => {
     if (typeof body.catatan !== 'string' || body.catatan.length > 1000) {
       throw errorHttp(400, 'Catatan maksimal 1000 karakter');
     }
-    if (!req.files?.length) throw errorHttp(400, 'Unggah minimal satu file yang akan dicetak');
-
     const pelanggan = await User.findById(req.user.id).select('username no_whatsapp');
     if (!pelanggan) throw errorHttp(401, 'Akun pelanggan tidak ditemukan');
     if (!pelanggan.no_whatsapp) {
@@ -68,6 +75,21 @@ exports.create = async (req, res) => {
   } catch (error) {
     await hapusBerkasPesanan(req.files);
     throw error;
+  }
+};
+
+exports.analisisHalaman = async (req, res) => {
+  try {
+    if (!req.files?.length) throw errorHttp(400, 'Pilih file yang ingin dihitung halamannya');
+    const jumlahHalaman = await penghitungHalaman.hitungHalamanSemua(req.files);
+    res.json({
+      files: req.files.map((file, index) => ({
+        nama_asli: file.originalname,
+        jumlah_halaman: jumlahHalaman[index],
+      })),
+    });
+  } finally {
+    await hapusBerkasPesanan(req.files);
   }
 };
 
