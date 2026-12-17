@@ -75,7 +75,7 @@ test('creates an owned order with an automatic code and server-calculated total'
         rincian_layanan: [{ kode_layanan: 'print', jumlah_halaman: 1, jumlah_rangkap: 2 }],
         spesifikasi: Object.fromEntries(DEFAULT_TARIF.opsi.map((item) => [item.kode, item.pilihan[0].kode])),
         catatan: 'Cetak dengan rapi',
-        metode_pembayaran: 'transfer_bank',
+        metode_pembayaran: 'e_wallet',
       }),
     },
     files: [{

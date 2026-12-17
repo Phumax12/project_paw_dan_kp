@@ -39,7 +39,7 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
         const hasLineSpecifications = orderLines.some((line) => line.spesifikasi)
         return <article className="customer-order-card" key={order._id}>
           <div className="customer-order-top">
-            <div><span className="eyebrow">{order.kode_pesanan} · {formatDate(order.createdAt)}</span><h2>{STATUS_LABELS[order.status] || order.status}</h2></div>
+            <div><span className="eyebrow">{order.kode_pesanan} · {formatDate(order.createdAt)}</span></div>
             <span className={`status-pill status-${order.status === 'belum_dikerjakan' ? 'diterima' : order.status === 'sedang_dikerjakan' ? 'diproses' : order.status}`}>{STATUS_LABELS[order.status] || order.status}</span>
           </div>
           <div className="customer-order-summary">
@@ -61,7 +61,11 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
           {paid ? <div className="payment-confirmed"><span>✓</span> Pembayaran terkonfirmasi. Pesanan mulai diproses.</div> : <section className="payment-box">
             <div className="payment-box-heading"><div><span className="eyebrow">PEMBAYARAN</span><h3>{proofPending ? 'Bukti sedang diperiksa' : 'Selesaikan pembayaran'}</h3></div><strong>{formatCurrency(order.total_biaya)}</strong></div>
             {canPay && <div className="payment-instructions">
-              {order.metode_pembayaran === 'transfer_bank' ? <p>Transfer ke <b>{tariff.pembayaran.bank}</b>, nomor <b>{tariff.pembayaran.nomor_rekening}</b> atas nama <b>{tariff.pembayaran.nama_pemilik}</b>.</p> : <div className="qris-instructions">{tariff.pembayaran.gambar_qris ? <img src={tariff.pembayaran.gambar_qris} alt="QRIS pembayaran" /> : <div className="qris-demo">QRIS<br /><small>DEMO</small></div>}<p>{tariff.pembayaran.label_qris}{tariff.pembayaran.demo && <><br /><b>Belum aktif untuk pembayaran nyata.</b></>}</p></div>}
+              {order.metode_pembayaran === 'transfer_bank'
+                ? <p>Transfer ke <b>{tariff.pembayaran.bank}</b>, nomor <b>{tariff.pembayaran.nomor_rekening}</b> atas nama <b>{tariff.pembayaran.nama_pemilik}</b>.</p>
+                : order.metode_pembayaran === 'e_wallet'
+                  ? <p>Kirim pembayaran ke e-wallet <b>{tariff.pembayaran.nama_e_wallet}</b>, nomor <b>{tariff.pembayaran.nomor_e_wallet}</b>.</p>
+                  : <div className="qris-instructions">{tariff.pembayaran.gambar_qris ? <img src={tariff.pembayaran.gambar_qris} alt="QRIS pembayaran" /> : <div className="qris-demo">QRIS<br /><small>DEMO</small></div>}<p>{tariff.pembayaran.label_qris}{tariff.pembayaran.demo && <><br /><b>Belum aktif untuk pembayaran nyata.</b></>}</p></div>}
               <label className="proof-upload"><span>{uploading === order._id ? 'Mengunggah…' : 'Pilih bukti transfer (gambar/PDF)'}</span><input type="file" accept=".pdf,image/png,image/jpeg" disabled={uploading === order._id} onChange={(event) => { uploadProof(order._id, event.target.files?.[0]); event.target.value = '' }} /></label>
               <small className="proof-hint">Unggah bukti transfer. Pesanan diproses setelah admin mengonfirmasi pembayaran.</small>
             </div>}

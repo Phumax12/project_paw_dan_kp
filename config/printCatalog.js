@@ -70,6 +70,8 @@ const metodePembayaran = () => ({
   nomor_rekening: process.env.PAYMENT_ACCOUNT_NUMBER || '0000000000',
   label_qris: process.env.PAYMENT_QRIS_LABEL || 'QRIS Demo — bukan pembayaran nyata',
   gambar_qris: process.env.PAYMENT_QRIS_IMAGE_URL || '',
+  nama_e_wallet: process.env.PAYMENT_EWALLET_NAME || 'E-Wallet Demo',
+  nomor_e_wallet: process.env.PAYMENT_EWALLET_NUMBER || '0000000000',
   demo: !process.env.PAYMENT_QRIS_IMAGE_URL
     || !process.env.PAYMENT_ACCOUNT_NUMBER
     || process.env.PAYMENT_ACCOUNT_NUMBER === '0000000000',

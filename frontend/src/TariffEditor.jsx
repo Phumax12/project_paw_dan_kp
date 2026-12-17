@@ -51,7 +51,7 @@ export default function TariffEditor({ token, config, onSaved }) {
       </section>
 
       <section className="payment-config-card">
-        <div><span className="eyebrow">INSTRUKSI PELANGGAN</span><h2>{config.pembayaran.bank} · {config.pembayaran.nomor_rekening}</h2><p>Atas nama {config.pembayaran.nama_pemilik}. QRIS: {config.pembayaran.label_qris}</p></div>
+        <div><span className="eyebrow">INSTRUKSI PELANGGAN</span><h2>{config.pembayaran.bank} · {config.pembayaran.nomor_rekening}</h2><p>Atas nama {config.pembayaran.nama_pemilik}. QRIS: {config.pembayaran.label_qris}. E-Wallet: {config.pembayaran.nama_e_wallet} · {config.pembayaran.nomor_e_wallet}</p></div>
         {config.pembayaran.demo && <span className="demo-badge">DATA DEMO</span>}
       </section>
 

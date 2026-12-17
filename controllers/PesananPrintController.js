@@ -41,7 +41,7 @@ exports.create = async (req, res) => {
       ? undefined
       : ambilSpesifikasi(body, tarif);
     const total_biaya = hitungTotal(rincian_layanan, spesifikasi, tarif);
-    if (!['transfer_bank', 'qris'].includes(body.metode_pembayaran)) {
+    if (!['transfer_bank', 'qris', 'e_wallet'].includes(body.metode_pembayaran)) {
       throw errorHttp(400, 'Pilih metode pembayaran');
     }
     if (typeof body.catatan !== 'string' || body.catatan.length > 1000) {

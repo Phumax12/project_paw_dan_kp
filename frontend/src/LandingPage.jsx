@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 
 export default function LandingPage({ onStart }) {
   const [activeSection, setActiveSection] = useState('info')
+  const services = [
+    { name: 'Print dokumen', detail: 'Per halaman' },
+    { name: 'Fotokopi', detail: 'Per halaman' },
+    { name: 'Scan dokumen', detail: 'Per halaman' },
+    { name: 'Jilid dokumen', detail: 'Per rangkap' },
+  ]
   const steps = [
     { number: '01', title: 'Pilih layanan', text: 'Cetak, fotokopi, jilid, atau produk cetak lainnya sesuai kebutuhan.' },
     { number: '02', title: 'Unggah berkas', text: 'Tambah dokumen atau gambar yang ingin diproses.' },
@@ -59,11 +65,16 @@ export default function LandingPage({ onStart }) {
           <button type="button" className="landing-start-button" onClick={onStart}>Mulai pesanan <span aria-hidden="true">→</span></button>
         </div>
         <div className="landing-services landing-reveal" aria-label="Info layanan Print.co">
-          <div className="landing-service-heading"><span aria-hidden="true">INFO</span><strong>Layanan tersedia</strong></div>
-          <div><span>01</span><strong>Print dokumen</strong><small>Per halaman</small></div>
-          <div><span>02</span><strong>Fotokopi</strong><small>Per halaman</small></div>
-          <div><span>03</span><strong>Scan dokumen</strong><small>Per halaman</small></div>
-          <div><span>04</span><strong>Jilid dokumen</strong><small>Per rangkap</small></div>
+          <h2>Layanan tersedia</h2>
+          <p>Pilih layanan cetak yang sesuai kebutuhan Anda. Setiap pesanan dapat disesuaikan berdasarkan jumlah, ukuran, dan jenis layanan.</p>
+          <ul>
+            {services.map((service) => (
+              <li key={service.name}>
+                <strong>{service.name}</strong>
+                <small>{service.detail}</small>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

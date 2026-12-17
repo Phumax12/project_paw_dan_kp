@@ -29,9 +29,6 @@ function connectDB() {
   if (!dbUri) {
     throw new Error('DB_URI belum diatur pada Environment Variables deployment');
   }
-  if (/^mongodb:\/\/(localhost|127\.0\.0\.1)(:|\/)/i.test(dbUri)) {
-    throw new Error('DB_URI masih menunjuk ke MongoDB lokal; gunakan MongoDB Atlas atau database remote');
-  }
   if (!dbPromise) {
     dbPromise = mongoose
       .connect(dbUri, { serverSelectionTimeoutMS: 8000 })

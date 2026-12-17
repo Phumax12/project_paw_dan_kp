@@ -76,7 +76,7 @@ export default function StaffOrderWorkspace({ order, token, tariff, onBack, onUp
           <div><small>SPESIFIKASI</small>{lines.some((line) => line.spesifikasi)
             ? lines.map((line, index) => <p key={`${line.kode_layanan}-${index}`}>{line.nama}{line.nama_berkas && <small className="order-line-file"> · {line.nama_berkas}</small>} <span>{formatSpecifications(line.spesifikasi, tariff) || '—'}</span></p>)
             : <p>{order.spesifikasi ? formatSpecifications(order.spesifikasi, tariff) : 'Pesanan lama'}</p>}</div>
-          <div><small>METODE PEMBAYARAN</small><p>{order.metode_pembayaran === 'qris' ? 'QRIS' : order.metode_pembayaran === 'tunai' ? 'Tunai' : 'Transfer bank'}</p></div>
+          <div><small>METODE PEMBAYARAN</small><p>{order.metode_pembayaran === 'qris' ? 'QRIS' : order.metode_pembayaran === 'e_wallet' ? 'E-Wallet' : order.metode_pembayaran === 'tunai' ? 'Tunai' : 'Transfer bank'}</p></div>
         </div>
         {order.catatan && <p className="admin-note"><b>Catatan pelanggan:</b> {order.catatan}</p>}
       </section>

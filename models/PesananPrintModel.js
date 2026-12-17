@@ -66,7 +66,7 @@ const pesananPrintSchema = new mongoose.Schema({
   layanan: { type: mongoose.Schema.Types.ObjectId, ref: 'LayananPrint' },
   jumlah: { type: Number, min: 1 },
   total_biaya: { type: Number, min: 0, default: 0 },
-  metode_pembayaran: { type: String, enum: ['transfer_bank', 'qris', 'tunai'] },
+  metode_pembayaran: { type: String, enum: ['transfer_bank', 'qris', 'e_wallet', 'tunai'] },
   sumber_pesanan: { type: String, enum: ['online', 'toko'], default: 'online' },
   status_pembayaran: {
     type: String,

@@ -19,7 +19,6 @@ function ServiceLineEditor({ line, position, tariff, onUpdate, onRemove, reserve
   return (
     <div className="customer-service-line">
       <div className="service-line-title">
-        <span>{String(position + 1).padStart(2, '0')}</span>
         <strong>Layanan {position + 1}</strong>
         {service && <small>{formatCurrency(service.harga_per_unit)} / {service.satuan}</small>}
       </div>
@@ -245,7 +244,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
   return (
     <form className="customer-order-form" onSubmit={submit}>
       <section className="customer-card customer-identity">
-        <div className="card-heading"><div><span className="eyebrow">DETAIL PEMESAN</span><h2>Pesanan atas nama</h2></div><span className="identity-lock">AKUN AKTIF</span></div>
+        <div className="card-heading"><div><span className="eyebrow customer-red-accent">DETAIL PESANAN</span><h2>Pesanan atas nama</h2></div></div>
         <div className="identity-fields">
           <div>
             <span className="identity-field-label">Nama akun</span>
@@ -259,7 +258,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       </section>
 
       <section className="customer-card">
-        <div className="card-heading"><div><h2>File yang ingin dicetak</h2><p>PDF, dokumen Office, atau gambar. Maks. 20 MB per file, 100 MB per pesanan.</p></div></div>
+        <div className="card-heading"><div><h2>Pilih file</h2><p>PDF, dokumen Office, atau gambar. Maks. 20 MB per file, 100 MB per pesanan.</p></div></div>
         <div className="upload-dropzone">
           <span className="upload-symbol" aria-hidden="true">↑</span>
           <strong>{countingPages ? 'Sedang menghitung halaman…' : 'Pilih satu atau beberapa file'}</strong>
@@ -326,8 +325,8 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
         <div className="payment-choice-list">
           <label className={paymentMethod === 'transfer_bank' ? 'payment-choice selected' : 'payment-choice'}><input type="radio" name="payment-method" value="transfer_bank" checked={paymentMethod === 'transfer_bank'} onChange={() => setPaymentMethod('transfer_bank')} /><span className="payment-choice-icon">↗</span><span><strong>Transfer bank</strong><small>{tariff.pembayaran.bank} · {tariff.pembayaran.nomor_rekening}</small></span><i /></label>
           <label className={paymentMethod === 'qris' ? 'payment-choice selected' : 'payment-choice'}><input type="radio" name="payment-method" value="qris" checked={paymentMethod === 'qris'} onChange={() => setPaymentMethod('qris')} /><span className="payment-choice-icon qris-icon">▦</span><span><strong>QRIS</strong><small>{tariff.pembayaran.label_qris}</small></span><i /></label>
+          <label className={paymentMethod === 'e_wallet' ? 'payment-choice selected' : 'payment-choice'}><input type="radio" name="payment-method" value="e_wallet" checked={paymentMethod === 'e_wallet'} onChange={() => setPaymentMethod('e_wallet')} /><span className="payment-choice-icon e-wallet-icon">EW</span><span><strong>E-Wallet</strong><small>{tariff.pembayaran.nama_e_wallet} · {tariff.pembayaran.nomor_e_wallet}</small></span><i /></label>
         </div>
-        {tariff.pembayaran.demo && <p className="demo-payment-note">Mode demo: detail pembayaran belum aktif untuk transaksi nyata.</p>}
       </section>
 
       <div className="order-submit-bar">

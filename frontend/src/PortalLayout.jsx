@@ -2,7 +2,7 @@ import { formatDate } from './api'
 
 export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabChange, onBack, canGoBack, showBackButton = true, title, description, action, children }) {
   return (
-    <div className="portal-shell">
+    <div className={`portal-shell${user.role !== 'admin' && user.role !== 'pegawai' ? ' customer-portal-shell' : ''}`}>
       <aside className="portal-sidebar">
         <a className="portal-brand" href="#printco" aria-label="Print.co">
           <img className="portal-brand-logo" src="/printco-logo.png" alt="Print.co" />
