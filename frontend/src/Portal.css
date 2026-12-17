@@ -1,6 +1,15 @@
 .portal-shell { min-height: 100vh; display: flex; background: var(--canvas); }
-.portal-sidebar { width: 248px; flex: 0 0 248px; display: flex; flex-direction: column; padding: 27px 19px 16px; color: #f2f1e9; background: #242927; }
+.portal-sidebar { position: sticky; top: 0; align-self: flex-start; width: 248px; height: 100vh; flex: 0 0 248px; display: flex; flex-direction: column; padding: 27px 19px 16px; color: #f2f1e9; background: #242927; }
 .portal-brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; font-size: 15px; font-weight: 700; letter-spacing: -.5px; }
+.portal-brand-logo {
+  width: 178px;
+  max-width: 100%;
+  height: 38px;
+  display: block;
+  object-fit: contain;
+  object-position: left center;
+  border-radius: 6px;
+}
 .portal-brand > span:last-child > span { color: #e8876b; }
 .portal-brand small { display: block; margin-top: 2px; color: #898c84; font: 9px var(--mono); letter-spacing: 1.15px; }
 .portal-nav-label { margin: 49px 0 12px 10px; color: #777d76; font: 10px var(--mono); letter-spacing: 1.5px; }
@@ -21,6 +30,7 @@
 .portal-sidebar .logout-button { width: 31px; height: 31px; display: grid; place-items: center; color: #93978f; background: transparent; border: 0; border-radius: 5px; font-size: 17px; transform: rotate(45deg); }
 .portal-sidebar .logout-button:hover { color: #f2f1e9; background: #343a35; }
 .mobile-logout { display: none; padding: 5px 7px; color: #777c74; background: transparent; border: 0; font-size: 9px; }
+.mobile-nav-logout { display: none; }
 .portal-main { min-width: 0; flex: 1; }
 .portal-topbar { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 5.2%; background: var(--paper); border-bottom: 1px solid var(--line); }
 .portal-topbar-leading { min-width: 0; display: flex; align-items: center; gap: 16px; }
@@ -68,7 +78,7 @@
 .file-service-summary-line small { grid-column: 1 / -1; color: #70869c; font-size: 10px; line-height: 1.5; }
 .file-service-empty { margin: 0; padding: 10px; color: #848d98; background: #f7f9fc; border: 1px dashed #dce5ef; border-radius: 5px; font-size: 10px; }
 .file-service-modal-content .card-heading { align-items: center; margin-bottom: 15px; }
-.file-service-modal-content .card-heading h2 { margin: 0 0 5px; color: #17324f; font: 700 22px/1.3 'Poppins', 'Segoe UI', sans-serif; letter-spacing: -.4px; }
+.file-service-modal-content .card-heading h2 { margin: 0 0 5px; color: #17324f; font: 700 22px/1.3 var(--grot); letter-spacing: -.4px; }
 .file-service-modal-content .card-heading p { max-width: 345px; color: #637b95; font-size: 13px; line-height: 1.55; }
 .file-service-modal-content .card-heading p strong { color: #284c70; overflow-wrap: anywhere; }
 .file-service-modal-content .customer-service-line { padding: 16px; background: #f2f7fd; border-color: #dce8f5; border-radius: 7px; }
@@ -108,7 +118,7 @@
 .specification-grid select { font-size: 9px; }
 .note-label { display: flex; justify-content: space-between; margin: 14px 0 6px; color: #62675f; font-size: 9px; font-weight: 600; }
 .note-label span { color: #a1a39c; font-weight: 400; }
-.customer-card textarea { width: 100%; min-height: 70px; resize: vertical; padding: 10px; color: #414740; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 10px/1.5 'Poppins', sans-serif; }
+.customer-card textarea { width: 100%; min-height: 70px; resize: vertical; padding: 10px; color: #414740; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 10px/1.5 var(--sans); }
 .customer-card textarea::placeholder { color: #b0b2aa; }
 .payment-choice-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .payment-choice { position: relative; display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 10px 12px; background: #faf9f5; border: 1px solid #eeede6; border-radius: 5px; cursor: pointer; }
@@ -228,27 +238,46 @@
 }
 @media (max-width: 760px) {
   .portal-shell { display: block; }
-  .portal-sidebar { width: 100%; min-height: 0; flex-direction: row; align-items: center; gap: 18px; padding: 11px 17px; }
+  .portal-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: auto;
+    height: auto;
+    z-index: 40;
+    width: 100%;
+    min-height: 62px;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    padding: 13px 17px;
+  }
   .portal-nav-label, .portal-sidebar-bottom { display: none; }
-  .portal-nav { display: flex; flex: 1; min-width: 0; gap: 3px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+  .portal-nav { display: flex; flex: 1; min-width: 0; justify-content: flex-end; gap: 3px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
   .portal-nav::-webkit-scrollbar { display: none; }
-  .portal-nav-item { width: auto; flex: 0 0 auto; min-height: 37px; gap: 7px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+  .portal-nav-item { width: auto; flex: 0 0 auto; min-height: 35px; gap: 6px; padding: 0 9px; font-size: 9px; white-space: nowrap; }
   .portal-nav-count { display: none; }
-  .mobile-logout { display: inline-flex; }
-  .portal-topbar { height: 53px; }
+  .mobile-nav-logout { width: 28px; height: 38px; flex: 0 0 28px; display: grid; place-items: center; padding: 0; color: #ef4444; background: transparent; border: 0; border-radius: 0; }
+  .mobile-nav-logout svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .mobile-nav-logout:hover { color: #dc2626; background: transparent; }
+  .mobile-logout { display: none; }
+  .portal-topbar { display: none; }
   .portal-topbar-leading { gap: 8px; }
-  .portal-topbar .breadcrumbs { gap: 7px; font-size: 10px; }
+  .portal-topbar .breadcrumbs,
+  .portal-topbar .today-date,
+  .portal-topbar .topbar-divider,
+  .portal-topbar .avatar-small { display: none; }
   .history-back-button { font-size: 9px; }
   .portal-content { padding-top: 28px; }
   .customer-line-fields { grid-template-columns: 1.2fr 1fr 1fr; }
 }
 @media (max-width: 520px) {
-  .portal-sidebar { gap: 8px; padding: 10px 11px; }
+  .portal-sidebar { min-height: 58px; gap: 8px; padding: 12px 11px; }
   .portal-brand { gap: 7px; font-size: 12px; }
+  .portal-brand-logo { width: 152px; height: 33px; }
   .portal-brand .brand-mark { width: 31px; height: 31px; }
   .portal-brand small { display: none; }
-  .portal-nav { gap: 0; }
-  .portal-nav-item { gap: 5px; min-height: 34px; padding: 0 7px; font-size: 9px; }
+  .portal-nav { gap: 0; justify-content: flex-end; }
+  .portal-nav-item { gap: 4px; min-height: 32px; padding: 0 6px; font-size: 8px; }
   .portal-content { padding: 22px 13px 15px; }
   .portal-topbar { padding-inline: 12px; }
   .topbar-right { gap: 7px; }

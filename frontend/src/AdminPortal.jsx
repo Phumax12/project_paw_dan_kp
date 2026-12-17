@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import AdminOrderCard from './AdminOrderCard'
+import DistributorOrders from './DistributorOrders'
 import InventoryManager from './InventoryManager'
 import OfflineOrderForm from './OfflineOrderForm'
 import OrderEditModal from './OrderEditModal'
@@ -16,6 +17,7 @@ const OWNER_TABS = [
   { id: 'orders', label: 'Pesanan', icon: '▤' },
   { id: 'services', label: 'Layanan', icon: '↗' },
   { id: 'stock', label: 'Barang', icon: '▣' },
+  { id: 'distributor', label: 'Pemesanan distributor', icon: '↗' },
   { id: 'customers', label: 'Pelanggan', icon: '◎' },
   { id: 'employees', label: 'Pegawai', icon: '♙' },
 ]
@@ -28,6 +30,7 @@ const TITLES = {
   orders: ['Antrean pesanan.', 'Buka pesanan untuk memeriksa file, pembayaran, dan progres cetak.'],
   services: ['Layanan toko.', 'Kelola katalog dan tarif layanan dalam satu tempat.'],
   stock: ['Persediaan toko.', 'Pantau bahan cetak dan produk yang dijual.'],
+  distributor: ['Pemesanan untuk distributor.', 'Lihat stok menipis dan kirim daftar pesanan ke distributor.'],
   customers: ['Data pelanggan.', 'Kelola akun serta kontak pelanggan.'],
   employees: ['Tim kerja.', 'Kelola akun pegawai dan akses antrean.'],
   offline: ['Pesanan langsung.', 'Catat pesanan walk-in tanpa membuat akun pelanggan.'],
@@ -62,6 +65,7 @@ export default function AdminPortal({ token, user, onLogout }) {
   const { activeTab, selectedOrderId } = navigation
   const [orders, setOrders] = useState([])
   const [tariff, setTariff] = useState(null)
+  const [stockItems, setStockItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -70,18 +74,25 @@ export default function AdminPortal({ token, user, onLogout }) {
   const refresh = useCallback(async () => {
     setError('')
     try {
-      const [orderResult, tariffResult] = await Promise.all([
-        apiRequest('/pesanan-print', { token }),
-        apiRequest('/tarif-print', { token }),
-      ])
+      const [orderResult, tariffResult, stockResult] = isOwner
+        ? await Promise.all([
+          apiRequest('/pesanan-print', { token }),
+          apiRequest('/tarif-print', { token }),
+          apiRequest('/admin/stok', { token }),
+        ])
+        : await Promise.all([
+          apiRequest('/pesanan-print', { token }),
+          apiRequest('/tarif-print', { token }),
+        ])
       setOrders(orderResult.data || [])
       setTariff(tariffResult)
+      setStockItems(isOwner ? (stockResult.data || []) : [])
     } catch (requestError) {
       setError(requestError.message)
     } finally {
       setLoading(false)
     }
-  }, [token])
+  }, [isOwner, token])
 
   useEffect(() => {
     const timeout = window.setTimeout(refresh, 0)
@@ -188,7 +199,11 @@ export default function AdminPortal({ token, user, onLogout }) {
     ? ['Detail pekerjaan.', 'Periksa file dan bukti pembayaran sebelum mencetak pesanan.']
     : TITLES[activeTab]
   const waitingCount = orders.filter((order) => order.status_pembayaran === 'menunggu_verifikasi').length
-  const tabsWithCount = tabs.map((tab) => ({ ...tab, count: tab.id === 'orders' ? waitingCount : undefined }))
+  const lowStockItems = stockItems.filter((item) => Number(item.jumlah) < 15)
+  const tabsWithCount = tabs.map((tab) => ({
+    ...tab,
+    count: tab.id === 'orders' ? waitingCount : tab.id === 'distributor' ? lowStockItems.length : undefined,
+  }))
 
   return (
     <PortalLayout
@@ -205,6 +220,11 @@ export default function AdminPortal({ token, user, onLogout }) {
     >
       {error && <div className="inline-error" role="alert"><span>{error}</span><button onClick={refresh}>Coba lagi</button></div>}
       {notice && <p className="form-message success-message management-notice" role="status">{notice}</p>}
+      {isOwner && lowStockItems.length > 0 && <div className="stock-alert" role="alert">
+        <span>!</span>
+        <div><strong>Stok menipis</strong><p>{lowStockItems.length} barang tersisa di bawah 15. Buka pemesanan distributor untuk menindaklanjuti.</p></div>
+        <button type="button" onClick={() => changeTab('distributor')}>Lihat daftar →</button>
+      </div>}
       {loading ? <div className="loading-state"><span className="spinner" /> Memuat ruang kerja…</div> : !tariff ? <div className="customer-card customer-empty"><h2>Pengaturan belum tersedia.</h2><p>Coba muat ulang halaman.</p></div> : <>
         {activeTab === 'orders' && showingWorkOrder && <StaffOrderWorkspace
           order={selectedOrder}
@@ -217,6 +237,7 @@ export default function AdminPortal({ token, user, onLogout }) {
         {activeTab === 'offline' && <OfflineOrderForm token={token} tariff={tariff} onCreated={onOfflineCreated} />}
         {isOwner && activeTab === 'services' && <ServiceManager token={token} config={tariff} onConfigChange={setTariff} />}
         {isOwner && activeTab === 'stock' && <InventoryManager token={token} />}
+        {isOwner && activeTab === 'distributor' && <DistributorOrders items={stockItems} />}
         {isOwner && activeTab === 'customers' && <PeopleManager token={token} kind="pelanggan" />}
         {isOwner && activeTab === 'employees' && <PeopleManager token={token} kind="pegawai" />}
       </>}

@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { apiRequest } from './api'
 import useBrowserHistory from './useBrowserHistory'
 
-const PrinterMark = () => <span className="brand-mark" aria-hidden="true">▤</span>
-
 export default function AuthScreen({ onAuthenticated }) {
   const { view: mode, navigate, replace } = useBrowserHistory('login', '__ruangCetakAuth')
   const [form, setForm] = useState({ username: '', no_whatsapp: '', password: '' })
+  const [otpCode, setOtpCode] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [busy, setBusy] = useState(false)
@@ -23,6 +22,17 @@ export default function AuthScreen({ onAuthenticated }) {
     setNotice('')
     setBusy(true)
     try {
+      if (mode === 'otp') {
+        await apiRequest('/auth/register/verify', {
+          method: 'POST',
+          body: { username: form.username.trim(), code: otpCode },
+        })
+        replace('login')
+        setOtpCode('')
+        setForm((current) => ({ ...current, no_whatsapp: '', password: '' }))
+        setNotice('Akun berhasil dibuat. Silakan masuk dengan akun baru Anda.')
+        return
+      }
       if (mode === 'register') {
         await apiRequest('/auth/register', {
           method: 'POST',
@@ -32,9 +42,8 @@ export default function AuthScreen({ onAuthenticated }) {
             password: form.password,
           },
         })
-        replace('login')
-        setForm((current) => ({ ...current, no_whatsapp: '', password: '' }))
-        setNotice('Akun berhasil dibuat. Silakan masuk dengan akun baru Anda.')
+        navigate('otp')
+        setNotice('Kode OTP dikirim ke WhatsApp Anda.')
         return
       }
       const { token } = await apiRequest('/auth/login', {
@@ -50,12 +59,27 @@ export default function AuthScreen({ onAuthenticated }) {
     }
   }
 
+  const resendOtp = async () => {
+    setError('')
+    setNotice('')
+    setBusy(true)
+    try {
+      await apiRequest('/auth/register/resend', {
+        method: 'POST',
+        body: { username: form.username.trim() },
+      })
+      setNotice('Kode OTP baru dikirim ke WhatsApp Anda.')
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <main className="auth-page">
       <section className="auth-art" aria-label="Print.co">
-        <div className="auth-art-top"><PrinterMark /><span>Print<i>.co</i></span></div>
         <div className="art-copy">
-          <span className="eyebrow"><span className="live-dot" /> WORKSHOP PRINTING • EST. 2024</span>
           <div className="printco-brand-lockup">
             <img className="printco-hero-logo" src="/printco-logo.png" alt="Logo Print.co" />
             <h1>Send, Print, Done</h1>
@@ -72,30 +96,40 @@ export default function AuthScreen({ onAuthenticated }) {
       </section>
       <section className="auth-panel">
         <div className="auth-card">
-          <h2>{mode === 'login' ? 'Login' : 'Register'}</h2>
-          <p className="auth-intro">{mode === 'login' ? 'Satu tempat untuk semua pekerjaan cetakmu.' : 'Buat akun pelanggan hanya dengan tiga data.'}</p>
+          <h2>{mode === 'login' ? 'Login' : mode === 'otp' ? 'Verifikasi OTP' : 'Register'}</h2>
+          <p className="auth-intro">{mode === 'login' ? 'Satu tempat untuk semua pekerjaan cetakmu.' : mode === 'otp' ? `Masukkan 6 digit kode yang dikirim ke ${form.no_whatsapp || 'WhatsApp Anda'}.` : 'Buat akun pelanggan hanya dengan tiga data.'}</p>
           <form onSubmit={submit} className="auth-form">
-            <label htmlFor="username">Nama akun</label>
-            <input id="username" autoComplete="username" minLength="3" required value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} placeholder="Nama akun Anda" />
-            {mode === 'register' && <>
-              <label htmlFor="whatsapp-number">Nomor WhatsApp</label>
-              <input id="whatsapp-number" type="tel" autoComplete="tel" required pattern="\+?[0-9][0-9\s\(\)\-]{7,19}" value={form.no_whatsapp} onChange={(event) => setForm({ ...form, no_whatsapp: event.target.value })} placeholder="+62 812-3456-7890" />
-            </>}
-            <div className="label-row"><label htmlFor="password">Kata sandi</label>{mode === 'login' && <span>Minimal 8 karakter</span>}</div>
-            <input id="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Masukkan kata sandi" />
+            {mode === 'otp'
+              ? <>
+                <label htmlFor="otp-code">Kode OTP</label>
+                <input id="otp-code" className="otp-input" inputMode="numeric" autoComplete="one-time-code" minLength="6" maxLength="6" pattern="[0-9]{6}" required value={otpCode} onChange={(event) => setOtpCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" />
+              </>
+              : <>
+                <label htmlFor="username">Nama akun</label>
+                <input id="username" autoComplete="username" minLength="3" required value={form.username} onChange={(event) => setForm({ ...form, username: event.target.value })} placeholder="Nama akun Anda" />
+                {mode === 'register' && <>
+                  <label htmlFor="whatsapp-number">Nomor WhatsApp</label>
+                  <input id="whatsapp-number" type="tel" autoComplete="tel" required pattern="\+?[0-9][0-9\s\(\)\-]{7,19}" value={form.no_whatsapp} onChange={(event) => setForm({ ...form, no_whatsapp: event.target.value })} placeholder="+62 812-3456-7890" />
+                </>}
+                <div className="label-row"><label htmlFor="password">Kata sandi</label>{mode === 'login' && <span>Minimal 8 karakter</span>}</div>
+                <input id="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Masukkan kata sandi" />
+              </>}
             {error && <p className="form-message error-message" role="alert">{error}</p>}
             {notice && <p className="form-message success-message" role="status">{notice}</p>}
             <button className="button button-dark auth-submit" disabled={busy} type="submit">
-              {busy ? 'Mohon tunggu…' : mode === 'login' ? 'Masuk' : 'Buat akun'} <span aria-hidden="true">→</span>
+              {busy ? 'Mohon tunggu…' : mode === 'login' ? 'Masuk' : mode === 'otp' ? 'Verifikasi & buat akun' : 'Buat akun'} <span aria-hidden="true">→</span>
             </button>
           </form>
+          {mode === 'otp' && <p className="auth-switch">Belum menerima kode? <button type="button" disabled={busy} onClick={resendOtp}>Kirim ulang</button></p>}
+          {mode === 'otp' && <p className="auth-switch"><button type="button" onClick={() => changeMode('register')}>Kembali ke register</button></p>}
+          {mode !== 'otp' && (
           <p className="auth-switch">
             {mode === 'login' ? 'Belum punya akun?' : 'Sudah punya akun?'}{' '}
             <button type="button" onClick={() => changeMode(mode === 'login' ? 'register' : 'login')}>
               {mode === 'login' ? 'Daftar sekarang' : 'Masuk di sini'}
             </button>
           </p>
-          <div className="auth-note"><span className="note-line" /> AKUN BARU AKAN MENDAPAT AKSES PELANGGAN</div>
+          )}
         </div>
       </section>
     </main>

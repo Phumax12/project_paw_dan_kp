@@ -146,7 +146,7 @@ export default function InventoryManager({ token }) {
   }
 
   const visibleItems = items.filter((item) => category === 'semua' || item.kategori === category)
-  const lowCount = items.filter((item) => item.jumlah <= item.batas_minimum).length
+  const lowCount = items.filter((item) => Number(item.jumlah) < 15).length
 
   return (
     <section className="customer-card management-section">
@@ -156,7 +156,7 @@ export default function InventoryManager({ token }) {
       {notice && <p className="form-message success-message" role="status">{notice}</p>}
       {visibleItems.length ? <div className="management-list">
         {visibleItems.map((item) => {
-          const low = item.jumlah <= item.batas_minimum
+          const low = Number(item.jumlah) < 15
           const isEditing = editingId === item._id
           const draft = drafts[item._id] || createStockDraft(item)
           return isEditing

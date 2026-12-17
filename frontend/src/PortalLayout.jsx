@@ -5,8 +5,7 @@ export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabCha
     <div className="portal-shell">
       <aside className="portal-sidebar">
         <a className="portal-brand" href="#printco" aria-label="Print.co">
-          <span className="brand-mark">▤</span>
-          <span>Print<span>.co</span><small>PRINT WORKSPACE</small></span>
+          <img className="portal-brand-logo" src="/printco-logo.png" alt="Print.co" />
         </a>
         <span className="portal-nav-label">{user.role === 'admin' ? 'PENGELOLAAN' : user.role === 'pegawai' ? 'RUANG PEGAWAI' : 'AKUN PELANGGAN'}</span>
         <nav className="portal-nav" aria-label="Navigasi ruang kerja">
@@ -15,6 +14,12 @@ export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabCha
             {tab.count !== undefined && <span className="portal-nav-count">{tab.count}</span>}
           </button>)}
         </nav>
+        <button className="mobile-nav-logout" type="button" onClick={onLogout} aria-label="Log out" title="Log out">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5" />
+            <path d="M14 8l4 4-4 4M18 12H8" />
+          </svg>
+        </button>
         <div className="portal-sidebar-bottom">
           <div className="sidebar-help"><span className="help-dot" /><div><b>Pesanan lebih mudah.</b><small>Rapi dari awal sampai selesai.</small></div></div>
           <div className="profile-block">

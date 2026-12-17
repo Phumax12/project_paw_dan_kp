@@ -6,7 +6,7 @@
   --line: #dce8f5;
   --coral: #2563eb;
   --green: #1675a9;
-  --serif: 'Poppins', 'Segoe UI', sans-serif;
+  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
 }
 
 body {
@@ -102,7 +102,7 @@ body {
   justify-items: start;
   gap: 5px;
   min-width: 0;
-  margin: 14px 0;
+  margin: 0 0 14px;
 }
 
 .printco-hero-logo {
@@ -523,7 +523,14 @@ body {
 
 @media (max-width: 760px) {
   .auth-art {
+    justify-content: center;
     background: linear-gradient(145deg, #194c80, #102f52 75%);
+  }
+
+  .auth-page .art-copy {
+    width: 100%;
+    margin: 0;
+    padding-top: 0;
   }
 }
 
@@ -535,4 +542,124 @@ body {
   .auth-page .art-copy h1 {
     font-size: clamp(18px, 6vw, 24px);
   }
+}
+
+/* Soft, consistent rounding for content containers */
+.customer-card,
+.stat-card,
+.records-section,
+.customer-order-card,
+.admin-order-card,
+.management-modal,
+.management-add-inline,
+.management-empty,
+.stock-alert,
+.distributor-actions,
+.distributor-message pre,
+.service-inline-row,
+.staff-work-action,
+.order-submit-bar,
+.payment-config-card,
+.rate-save-bar,
+.payment-box,
+.customer-service-line,
+.customer-order-summary,
+.admin-order-details,
+.selected-files,
+.identity-fields > div {
+  border-radius: 14px;
+}
+
+.customer-card,
+.management-modal,
+.stat-card,
+.records-section,
+.customer-order-card,
+.admin-order-card {
+  border-radius: 16px;
+}
+
+.management-add-inline,
+.stock-alert,
+.distributor-actions,
+.distributor-message pre,
+.payment-box,
+.customer-order-summary,
+.admin-order-details,
+.selected-files,
+.identity-fields > div,
+.service-inline-row,
+.staff-work-action,
+.order-submit-bar,
+.payment-config-card,
+.rate-save-bar {
+  border-radius: 12px;
+}
+
+.portal-sidebar .sidebar-help,
+.upload-dropzone,
+.selected-file-row,
+.customer-line-fields input,
+.customer-line-fields select,
+.specification-grid select,
+.customer-service-line,
+.payment-choice,
+.demo-payment-note,
+.order-spec-summary span,
+.order-line-specs > div,
+.payment-confirmed,
+.proof-upload,
+.staff-info-note,
+.staff-proof,
+.management-row-mark,
+.stock-indicator,
+.account-avatar,
+.option-rate-group,
+.offline-payment-card,
+.payment-received-toggle {
+  border-radius: 12px;
+}
+
+/* Softer rounded actions */
+.button,
+.portal-nav-item,
+.management-row-actions .button,
+.management-delete,
+.management-form-actions .button,
+.service-inline-actions .button,
+.inventory-heading-actions .button,
+.distributor-actions .button,
+.admin-order-actions .button,
+.choose-file-services,
+.proof-upload,
+.history-back-button,
+.auth-back-button,
+.mobile-logout,
+.modal-close,
+.file-download,
+.stock-alert button {
+  border-radius: 999px;
+}
+
+.filter-select,
+.search-box,
+.record-form input,
+.record-form select,
+.auth-form input,
+.management-form input,
+.management-form select,
+.management-form textarea,
+.stock-inline-fields input,
+.stock-inline-fields select,
+.account-inline-fields input,
+.service-inline-row label input,
+.service-inline-row label select,
+.management-add-inline label input,
+.management-add-inline label select,
+.customer-line-fields input,
+.customer-line-fields select,
+.specification-grid select,
+.identity-fields input,
+.distributor-actions input {
+  border-radius: 10px;
 }

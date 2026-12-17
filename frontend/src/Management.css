@@ -26,7 +26,7 @@
 .management-delete:hover { color: #a34f42; }
 .stock-quantity { display: grid; justify-items: end; gap: 4px; }
 .stock-quantity > strong { color: #4a5149; font: 500 12px var(--mono); }
-.stock-quantity > strong small { color: #92968e; font: 9px 'Poppins', 'Segoe UI', sans-serif; }
+.stock-quantity > strong small { color: #92968e; font: 9px var(--sans); }
 .stock-quantity > span { color: #8d9189; font-size: 8px; }
 .management-footnote { margin: 0; color: #999c95; font-size: 8px; line-height: 1.5; }
 .management-empty { padding: 30px 12px; color: #999c95; background: #faf9f5; border-radius: 4px; text-align: center; font-size: 10px; }
@@ -35,19 +35,60 @@
 .account-inline-form { min-width: 0; width: 100%; display: grid; gap: 9px; }
 .account-inline-fields { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .account-inline-fields label { min-width: 0; display: grid; gap: 5px; color: #777c74; font-size: 8px; }
-.account-inline-fields input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px 'Poppins', 'Segoe UI', sans-serif; }
+.account-inline-fields input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px var(--sans); }
 .account-inline-form .role-chip { justify-self: start; }
 .stock-inline-edit-row { grid-template-columns: 31px minmax(0, 1fr); align-items: start; gap: 12px; padding-block: 13px; }
 .stock-inline-form { min-width: 0; display: grid; gap: 9px; }
 .stock-inline-fields { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 9px; }
 .stock-inline-fields label { min-width: 0; display: grid; gap: 5px; color: #777c74; font-size: 8px; }
-.stock-inline-fields input, .stock-inline-fields select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px 'Poppins', 'Segoe UI', sans-serif; }
+.stock-inline-fields input, .stock-inline-fields select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px var(--sans); }
 .stock-inline-form .management-row-actions { justify-content: flex-end; }
-.stock-add-inline { grid-template-columns: minmax(0, 1fr); }
-.stock-add-inline .management-add-heading { grid-column: 1; }
-.stock-add-inline > .button { justify-self: end; }
+.stock-add-inline {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px;
+  padding: 12px;
+}
+.stock-add-inline .management-add-heading { grid-column: 1 / -1; }
+.stock-add-inline .stock-inline-fields {
+  grid-column: 1 / 4;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.stock-add-inline .stock-inline-fields label {
+  color: #777c74;
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.stock-add-inline .stock-inline-fields input,
+.stock-add-inline .stock-inline-fields select {
+  height: 34px;
+  font-size: 9px;
+}
+.stock-add-inline > .button {
+  min-height: 34px;
+  margin-bottom: 0;
+  white-space: nowrap;
+  font-size: 9px;
+}
 .origin-chip { margin-left: 7px; color: #a56c52; background: #f8eee8; vertical-align: 1px; }
 .management-notice { margin-bottom: 13px; }
+.stock-alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-bottom: 13px; padding: 12px 14px; color: #7e4438; background: #fff1ed; border: 1px solid #f1cdc4; border-radius: 7px; }
+.stock-alert > span { width: 30px; height: 30px; display: grid; place-items: center; color: #fff; background: #b65c4a; border-radius: 50%; font: 700 14px var(--mono); }
+.stock-alert strong { display: block; font-size: 11px; }
+.stock-alert p { margin: 3px 0 0; color: #98665d; font-size: 9px; }
+.stock-alert button { color: #8e493b; background: transparent; border: 0; font-size: 9px; font-weight: 700; }
+.distributor-count { flex: 0 0 auto; padding: 6px 9px; color: #8e493b; background: #fff1ed; border-radius: 999px; font: 500 9px var(--mono); }
+.distributor-row { grid-template-columns: minmax(0, 1fr) auto; }
+.distributor-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; padding: 14px; background: #f8f7f2; border-radius: 6px; }
+.distributor-actions label { display: grid; gap: 6px; color: #777c74; font-size: 9px; font-weight: 600; }
+.distributor-actions input { height: 38px; padding: 0 10px; color: #424840; background: #fff; border: 1px solid #deddd5; border-radius: 5px; font-size: 10px; }
+.distributor-actions > div { display: flex; gap: 7px; }
+.distributor-actions .button { min-height: 38px; white-space: nowrap; }
+.distributor-message { display: grid; gap: 8px; }
+.distributor-message strong { color: #555b53; font-size: 9px; }
+.distributor-message pre { overflow-x: auto; margin: 0; padding: 12px; color: #555b53; background: #faf9f5; border: 1px solid #efeee8; border-radius: 5px; font: 9px/1.65 var(--mono); white-space: pre-wrap; }
 .management-overlay { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 20px; background: rgba(25, 30, 26, .58); backdrop-filter: blur(3px); }
 .management-modal { width: min(500px, 100%); max-height: min(90vh, 820px); overflow-y: auto; padding: 21px; background: #fffefa; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; box-shadow: 0 22px 70px rgba(14, 20, 15, .24); }
 .management-modal-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid #efeee8; }
@@ -55,7 +96,7 @@
 .modal-close { width: 30px; height: 30px; color: #777c74; background: #f4f3ed; border: 0; border-radius: 50%; font-size: 19px; line-height: 1; }
 .management-form { display: grid; gap: 13px; }
 .management-form > label, .management-form-grid > label { display: grid; gap: 6px; color: #656a63; font-size: 9px; font-weight: 600; }
-.management-form input, .management-form select, .management-form textarea { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: #424840; background: #fff; border: 1px solid #e6e5de; border-radius: 4px; font: 10px 'Poppins', 'Segoe UI', sans-serif; }
+.management-form input, .management-form select, .management-form textarea { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: #424840; background: #fff; border: 1px solid #e6e5de; border-radius: 4px; font: 10px var(--sans); }
 .management-form textarea { min-height: 80px; resize: vertical; }
 .management-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
 .management-form-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 4px; }
@@ -129,7 +170,10 @@
   .stock-inline-edit-row { grid-template-columns: 31px minmax(0, 1fr); }
   .stock-inline-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stock-inline-form .management-row-actions { justify-content: flex-end; }
-  .stock-add-inline .stock-inline-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stock-add-inline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stock-add-inline .management-add-heading { grid-column: 1 / -1; }
+  .stock-add-inline .stock-inline-fields { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stock-add-inline > .button { grid-column: 2; justify-self: stretch; }
   .account-inline-edit-row { grid-template-columns: 31px minmax(0, 1fr); }
   .account-inline-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .account-inline-fields label:last-child { grid-column: 1 / -1; }
@@ -146,6 +190,9 @@
   .management-row { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding-block: 12px; }
   .stock-inline-edit-row { grid-template-columns: 26px minmax(0, 1fr); }
   .stock-inline-fields, .stock-add-inline .stock-inline-fields { grid-template-columns: 1fr; }
+  .stock-add-inline { grid-template-columns: 1fr; }
+  .stock-add-inline .management-add-heading { grid-column: 1; }
+  .stock-add-inline .stock-inline-fields { grid-column: 1; grid-template-columns: 1fr; }
   .stock-add-inline > .button { justify-self: stretch; }
   .account-inline-edit-row { grid-template-columns: 26px minmax(0, 1fr); }
   .management-row-actions { grid-column: 1 / -1; justify-content: flex-end; }
@@ -162,6 +209,11 @@
   .management-add-inline { grid-template-columns: 1fr; }
   .management-add-heading { grid-column: 1; }
   .management-add-inline .button { width: 100%; }
+  .stock-alert { grid-template-columns: auto minmax(0, 1fr); }
+  .stock-alert button { grid-column: 2; justify-self: start; padding: 0; }
+  .distributor-actions { grid-template-columns: 1fr; }
+  .distributor-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .distributor-actions .button { width: 100%; }
   .management-overlay { align-items: end; padding: 8px; }
   .management-modal { max-height: 90vh; padding: 16px; border-radius: 9px 9px 5px 5px; }
   .offline-payment-card { align-items: stretch; flex-direction: column; }
