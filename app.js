@@ -25,9 +25,16 @@ const PORT = process.env.PORT || 3000;
 let dbPromise = null;
 function connectDB() {
   if (mongoose.connection.readyState === 1) return Promise.resolve();
+  const dbUri = process.env.DB_URI;
+  if (!dbUri) {
+    throw new Error('DB_URI belum diatur pada Environment Variables deployment');
+  }
+  if (/^mongodb:\/\/(localhost|127\.0\.0\.1)(:|\/)/i.test(dbUri)) {
+    throw new Error('DB_URI masih menunjuk ke MongoDB lokal; gunakan MongoDB Atlas atau database remote');
+  }
   if (!dbPromise) {
     dbPromise = mongoose
-      .connect(process.env.DB_URI, { serverSelectionTimeoutMS: 8000 })
+      .connect(dbUri, { serverSelectionTimeoutMS: 8000 })
       .then(() => console.log('Terhubung ke MongoDB'))
       .catch((err) => {
         dbPromise = null; // izinkan percobaan ulang pada request berikutnya
@@ -38,8 +45,20 @@ function connectDB() {
 }
 
 app.use(logger);
+const allowedOrigins = (process.env.CORS_ORIGIN || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+if (process.env.VERCEL_URL) allowedOrigins.push(`https://${process.env.VERCEL_URL}`);
+
 app.use(cors({
-  origin: process.env.CORS_ORIGIN,
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+      callback(null, true);
+      return;
+    }
+    callback(new Error('Origin tidak diizinkan'));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
 }));
 app.use(express.json());
