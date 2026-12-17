@@ -92,7 +92,7 @@ export default function AuthScreen({ onAuthenticated }) {
           <div className="paper paper-front"><span className="paper-stamp">RC<br /><small>01—26</small></span><i>Studio<br />notes</i><div className="paper-rule" /><div className="paper-rule short" /><div className="paper-rule" /></div>
           <div className="art-caption">KERTAS, WARNA, CERITA <span>01 / 03</span></div>
         </div>
-        <div className="auth-art-footer"><span>RAPIH DARI AWAL.</span><span>JAKARTA, INDONESIA</span></div>
+        <div className="auth-art-footer"><span>RAPIH DARI AWAL.</span><span>PALEMBANG, INDONESIA</span></div>
       </section>
       <section className="auth-panel">
         <div className="auth-card">

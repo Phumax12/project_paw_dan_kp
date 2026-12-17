@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import AdminPortal from './AdminPortal'
 import AuthScreen from './AuthScreen'
 import CustomerPortal from './CustomerPortal'
+import LandingPage from './LandingPage'
 import { apiRequest, TOKEN_KEY } from './api'
 import './App.css'
 import './Portal.css'
@@ -11,6 +12,7 @@ export default function App() {
   const [initialToken] = useState(() => localStorage.getItem(TOKEN_KEY))
   const [session, setSession] = useState(() => initialToken ? { token: initialToken, user: null } : null)
   const [checkingSession, setCheckingSession] = useState(() => Boolean(initialToken))
+  const [showLanding, setShowLanding] = useState(true)
 
   useEffect(() => {
     if (!initialToken) return
@@ -34,7 +36,11 @@ export default function App() {
   }
 
   if (checkingSession) return <div className="app-loading"><span className="spinner" /> Menyiapkan ruang kerja…</div>
-  if (!session) return <AuthScreen onAuthenticated={onAuthenticated} />
+  if (!session) {
+    return showLanding
+      ? <div className="page-transition page-transition-forward"><LandingPage onStart={() => setShowLanding(false)} /></div>
+      : <div className="page-transition page-transition-forward"><AuthScreen onAuthenticated={onAuthenticated} /></div>
+  }
   if (session.user.role === 'admin' || session.user.role === 'pegawai') {
     return <AdminPortal token={session.token} user={session.user} onLogout={logout} />
   }
