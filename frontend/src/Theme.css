@@ -1008,32 +1008,29 @@ body {
 
 @media (max-width: 520px) {
   .customer-portal-shell .portal-sidebar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 32px;
-    grid-template-areas:
-      "brand logout"
-      "nav nav";
+    display: flex;
+    flex-direction: row;
     align-items: center;
-    gap: 6px 10px;
-    min-height: 0;
-    padding: 9px 12px;
+    gap: 5px;
+    min-height: 58px;
+    padding: 8px;
   }
 
   .customer-portal-shell .portal-brand {
-    grid-area: brand;
+    flex: 0 1 auto;
     min-width: 0;
   }
 
   .customer-portal-shell .portal-brand-logo {
-    width: min(152px, 100%);
+    width: clamp(92px, 30vw, 116px);
+    height: 30px;
   }
 
   .customer-portal-shell .portal-nav {
-    grid-area: nav;
-    width: 100%;
+    flex: 1 1 auto;
     min-width: 0;
-    justify-content: stretch;
-    gap: 7px;
+    justify-content: flex-end;
+    gap: 2px;
     margin: 0;
     overflow: visible;
   }
@@ -1041,15 +1038,25 @@ body {
   .customer-portal-shell .portal-nav-item {
     width: auto;
     min-width: 0;
-    min-height: 38px;
     flex: 1 1 0;
+    min-height: 36px;
     justify-content: center;
-    gap: 6px;
+    gap: 0;
     margin: 0;
-    padding: 0 6px;
-    font-size: 12px;
+    padding: 0 3px;
+    font-size: clamp(9px, 2.7vw, 10px);
     white-space: nowrap;
     transform: none;
+  }
+
+  .customer-portal-shell .portal-nav-icon {
+    display: none;
+  }
+
+  .customer-portal-shell .portal-nav-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .customer-portal-shell .portal-nav-item:hover,
@@ -1058,7 +1065,9 @@ body {
   }
 
   .customer-portal-shell .mobile-nav-logout {
-    grid-area: logout;
-    justify-self: end;
+    width: 24px;
+    height: 34px;
+    flex: 0 0 24px;
+    margin: 0;
   }
 }

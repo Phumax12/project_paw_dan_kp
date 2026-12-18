@@ -10,7 +10,7 @@ export default function PortalLayout({ user, onLogout, tabs, activeTab, onTabCha
         <span className="portal-nav-label">{user.role === 'admin' ? 'PENGELOLAAN' : user.role === 'pegawai' ? 'RUANG PEGAWAI' : 'AKUN PELANGGAN'}</span>
         <nav className="portal-nav" aria-label="Navigasi ruang kerja">
           {tabs.map((tab) => <button key={tab.id} className={activeTab === tab.id ? 'portal-nav-item active' : 'portal-nav-item'} onClick={() => onTabChange(tab.id)}>
-            <span className="portal-nav-icon" aria-hidden="true">{tab.icon}</span>{tab.label}
+            <span className="portal-nav-icon" aria-hidden="true">{tab.icon}</span><span className="portal-nav-text">{tab.label}</span>
             {tab.count !== undefined && <span className="portal-nav-count">{tab.count}</span>}
           </button>)}
         </nav>
