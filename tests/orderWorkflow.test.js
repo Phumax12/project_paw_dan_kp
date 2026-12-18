@@ -34,6 +34,7 @@ test('creates an owned order with an automatic code and server-calculated total'
   const originals = {
     counter: Counter.findOneAndUpdate,
     create: PesananPrint.create,
+    exists: PesananPrint.exists,
     getTariff: TarifPrint.getOrCreateDefault,
     findUser: User.findById,
     countPages: penghitungHalaman.hitungHalamanSemua,
@@ -41,6 +42,7 @@ test('creates an owned order with an automatic code and server-calculated total'
   t.after(() => {
     Counter.findOneAndUpdate = originals.counter;
     PesananPrint.create = originals.create;
+    PesananPrint.exists = originals.exists;
     TarifPrint.getOrCreateDefault = originals.getTariff;
     User.findById = originals.findUser;
     penghitungHalaman.hitungHalamanSemua = originals.countPages;
@@ -55,7 +57,12 @@ test('creates an owned order with an automatic code and server-calculated total'
   };
   const customer = { _id: 'customer-1', username: 'nina', no_whatsapp: '081234567890' };
   let saved;
-  Counter.findOneAndUpdate = async () => ({ urutan: 12 });
+  let counterFilter;
+  Counter.findOneAndUpdate = async (filter) => {
+    counterFilter = filter;
+    return { urutan: 12 };
+  };
+  PesananPrint.exists = async () => null;
   PesananPrint.create = async (data) => {
     saved = data;
     return { toObject: () => ({ ...data }) };
@@ -75,7 +82,7 @@ test('creates an owned order with an automatic code and server-calculated total'
         rincian_layanan: [{ kode_layanan: 'print', jumlah_halaman: 1, jumlah_rangkap: 2 }],
         spesifikasi: Object.fromEntries(DEFAULT_TARIF.opsi.map((item) => [item.kode, item.pilihan[0].kode])),
         catatan: 'Cetak dengan rapi',
-        metode_pembayaran: 'e_wallet',
+        metode_pembayaran: 'qris',
       }),
     },
     files: [{
@@ -87,12 +94,43 @@ test('creates an owned order with an automatic code and server-calculated total'
   }, response);
 
   assert.equal(response.statusCode, 201);
-  assert.match(saved.kode_pesanan, /^PSN-\d{8}-0012$/);
+  assert.equal(saved.kode_pesanan, 'PSN-012');
+  assert.deepEqual(counterFilter, { _id: 'pesanan-global' });
   assert.equal(saved.pemilik, customer._id);
   assert.equal(saved.total_biaya, 4000);
   assert.equal(saved.rincian_layanan[0].jumlah_halaman, 4);
   assert.equal(saved.status, 'belum_dikerjakan');
   assert.equal(saved.berkas[0].nama_asli, 'dokumen.pdf');
+});
+
+test('skips short order codes that already exist in legacy orders', async (t) => {
+  const originalCounter = Counter.findOneAndUpdate;
+  const originalExists = PesananPrint.exists;
+  t.after(() => {
+    Counter.findOneAndUpdate = originalCounter;
+    PesananPrint.exists = originalExists;
+  });
+
+  let urutan = 0;
+  Counter.findOneAndUpdate = async () => ({ urutan: ++urutan });
+  PesananPrint.exists = async ({ kode_pesanan }) => kode_pesanan === 'PSN-001';
+
+  assert.equal(await require('../services/PesananPrintService').buatKodePesanan(), 'PSN-002');
+});
+
+test('rejects new orders using payment methods other than QRIS', async () => {
+  const response = {
+    status(code) { this.statusCode = code; return this; },
+    json(data) { this.body = data; return this; },
+  };
+
+  await assert.rejects(
+    pesananController.create({
+      body: { order: JSON.stringify({ metode_pembayaran: 'transfer_bank' }) },
+      files: [],
+    }, response),
+    /Saat ini hanya QRIS tersedia/,
+  );
 });
 
 test('stores and prices print specifications independently for each service', async () => {
@@ -318,11 +356,13 @@ test('creates a paid walk-in order with a generated code and cash payment', asyn
   const originals = {
     counter: Counter.findOneAndUpdate,
     create: PesananPrint.create,
+    exists: PesananPrint.exists,
     getTariff: TarifPrint.getOrCreateDefault,
   };
   t.after(() => {
     Counter.findOneAndUpdate = originals.counter;
     PesananPrint.create = originals.create;
+    PesananPrint.exists = originals.exists;
     TarifPrint.getOrCreateDefault = originals.getTariff;
   });
   TarifPrint.getOrCreateDefault = async () => ({
@@ -333,6 +373,7 @@ test('creates a paid walk-in order with a generated code and cash payment', asyn
     opsi: DEFAULT_TARIF.opsi,
   });
   Counter.findOneAndUpdate = async () => ({ urutan: 31 });
+  PesananPrint.exists = async () => null;
   let saved;
   PesananPrint.create = async (data) => {
     saved = data;
@@ -354,7 +395,7 @@ test('creates a paid walk-in order with a generated code and cash payment', asyn
   }, response);
 
   assert.equal(response.statusCode, 201);
-  assert.match(saved.kode_pesanan, /^PSN-\d{8}-0031$/);
+  assert.equal(saved.kode_pesanan, 'PSN-031');
   assert.equal(saved.sumber_pesanan, 'toko');
   assert.equal(saved.metode_pembayaran, 'tunai');
   assert.equal(saved.status_pembayaran, 'lunas');
@@ -523,31 +564,4 @@ test('stock records support both materials and retail products with validated qu
     ),
     (error) => error.status === 400,
   );
-});
-
-test('admin can add repeatable demo inventory without overwriting existing stock', async (t) => {
-  const Inventaris = require('../models/InventarisModel');
-  const originals = { bulkWrite: Inventaris.bulkWrite, find: Inventaris.find };
-  t.after(() => {
-    Inventaris.bulkWrite = originals.bulkWrite;
-    Inventaris.find = originals.find;
-  });
-  let operations;
-  Inventaris.bulkWrite = async (value) => {
-    operations = value;
-    return { upsertedCount: 6 };
-  };
-  Inventaris.find = (filter) => ({
-    sort() { return this; },
-    then(resolve, reject) {
-      return Promise.resolve([{ nama: 'Kertas HVS A4 80 gsm (Demo)', data_dummy: true }]).then(resolve, reject);
-    },
-  });
-  let response;
-  await inventoryController.createDemo({}, { json(data) { response = data; } });
-  assert.equal(operations.length, 6);
-  assert.equal(response.ditambahkan, 6);
-  assert.equal(response.data[0].data_dummy, true);
-  assert.equal(operations[0].updateOne.update.$setOnInsert.data_dummy, true);
-  assert.equal(operations[0].updateOne.update.$set, undefined);
 });

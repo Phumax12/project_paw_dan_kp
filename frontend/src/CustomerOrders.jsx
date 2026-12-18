@@ -58,14 +58,28 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
             <strong>File pesanan</strong>
             {order.berkas?.map((file) => <button key={file._id} type="button" className="file-download" onClick={() => downloadFile(`/pesanan-print/${order._id}/berkas/${file._id}`, token, file.nama_asli).catch((downloadError) => setError(downloadError.message))}>↓ {file.nama_asli}</button>)}
           </div>
-          {paid ? <div className="payment-confirmed"><span>✓</span> Pembayaran terkonfirmasi. Pesanan mulai diproses.</div> : <section className="payment-box">
+          {!paid && order.metode_pembayaran === 'qris' && <section className="order-qris-card" aria-label="QRIS pembayaran">
+            <div className="order-qris-image">
+              {tariff.pembayaran.gambar_qris
+                ? <img src={tariff.pembayaran.gambar_qris} alt="QRIS pembayaran Phumax Garage" />
+                : <div className="qris-demo">QRIS<br /><small>DEMO</small></div>}
+            </div>
+            <div className="order-qris-copy">
+              <span className="eyebrow">QRIS PEMBAYARAN</span>
+              <h3>{tariff.pembayaran.label_qris}</h3>
+              <p>Pindai kode QRIS dan bayar sesuai total pesanan.</p>
+              {tariff.pembayaran.gambar_qris && <a className="button button-quiet qris-download" href={tariff.pembayaran.gambar_qris} download="qris-phumax.jpeg">↓ Unduh QRIS</a>}
+              {tariff.pembayaran.qris_demo && <small className="qris-demo-warning">QRIS demo belum aktif.</small>}
+            </div>
+          </section>}
+          {paid ? <div className="payment-confirmed"><span>✓</span> {order.status === 'selesai' ? 'Pesanan telah selesai dikerjakan, silahkan ambil pesanan anda.' : 'Pembayaran terkonfirmasi. Pesanan mulai diproses.'}</div> : <section className="payment-box">
             <div className="payment-box-heading"><div><span className="eyebrow">PEMBAYARAN</span><h3>{proofPending ? 'Bukti sedang diperiksa' : 'Selesaikan pembayaran'}</h3></div><strong>{formatCurrency(order.total_biaya)}</strong></div>
             {canPay && <div className="payment-instructions">
               {order.metode_pembayaran === 'transfer_bank'
                 ? <p>Transfer ke <b>{tariff.pembayaran.bank}</b>, nomor <b>{tariff.pembayaran.nomor_rekening}</b> atas nama <b>{tariff.pembayaran.nama_pemilik}</b>.</p>
                 : order.metode_pembayaran === 'e_wallet'
                   ? <p>Kirim pembayaran ke e-wallet <b>{tariff.pembayaran.nama_e_wallet}</b>, nomor <b>{tariff.pembayaran.nomor_e_wallet}</b>.</p>
-                  : <div className="qris-instructions">{tariff.pembayaran.gambar_qris ? <img src={tariff.pembayaran.gambar_qris} alt="QRIS pembayaran" /> : <div className="qris-demo">QRIS<br /><small>DEMO</small></div>}<p>{tariff.pembayaran.label_qris}{tariff.pembayaran.demo && <><br /><b>Belum aktif untuk pembayaran nyata.</b></>}</p></div>}
+                  : <p>Pindai kode QRIS di atas dan bayar sesuai total pesanan.</p>}
               <label className="proof-upload"><span>{uploading === order._id ? 'Mengunggah…' : 'Pilih bukti transfer (gambar/PDF)'}</span><input type="file" accept=".pdf,image/png,image/jpeg" disabled={uploading === order._id} onChange={(event) => { uploadProof(order._id, event.target.files?.[0]); event.target.value = '' }} /></label>
               <small className="proof-hint">Unggah bukti transfer. Pesanan diproses setelah admin mengonfirmasi pembayaran.</small>
             </div>}

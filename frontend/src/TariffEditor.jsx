@@ -50,11 +50,6 @@ export default function TariffEditor({ token, config, onSaved }) {
         </div>
       </section>
 
-      <section className="payment-config-card">
-        <div><span className="eyebrow">INSTRUKSI PELANGGAN</span><h2>{config.pembayaran.bank} · {config.pembayaran.nomor_rekening}</h2><p>Atas nama {config.pembayaran.nama_pemilik}. QRIS: {config.pembayaran.label_qris}. E-Wallet: {config.pembayaran.nama_e_wallet} · {config.pembayaran.nomor_e_wallet}</p></div>
-        {config.pembayaran.demo && <span className="demo-badge">DATA DEMO</span>}
-      </section>
-
       {error && <p className="form-message error-message" role="alert">{error}</p>}
       {message && <p className="form-message success-message" role="status">{message}</p>}
       <div className="rate-save-bar"><span>Perubahan tarif langsung dipakai untuk pesanan baru.</span><button className="button button-coral" disabled={busy} type="submit">{busy ? 'Menyimpan…' : 'Simpan tarif'} <span aria-hidden="true">→</span></button></div>

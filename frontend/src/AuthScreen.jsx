@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { apiRequest } from './api'
 import useBrowserHistory from './useBrowserHistory'
 
-export default function AuthScreen({ onAuthenticated }) {
+export default function AuthScreen({ onAuthenticated, onNavigateLanding }) {
   const { view: mode, navigate, replace } = useBrowserHistory('login', '__ruangCetakAuth')
   const [form, setForm] = useState({ username: '', no_whatsapp: '', password: '' })
   const [otpCode, setOtpCode] = useState('')
@@ -78,13 +78,21 @@ export default function AuthScreen({ onAuthenticated }) {
 
   return (
     <main className="auth-page">
+      <nav className="auth-public-nav" aria-label="Navigasi utama">
+        <img className="auth-public-logo" src="/printco-logo.png" alt="Print.co" />
+        <div className="auth-public-nav-links">
+          <button type="button" onClick={() => onNavigateLanding('info')}>Info</button>
+          <button type="button" onClick={() => onNavigateLanding('cara-pesan')}>Cara pesan</button>
+          <span className="active" aria-current="page">Login</span>
+        </div>
+      </nav>
       <section className="auth-art" aria-label="Print.co">
         <div className="art-copy">
           <div className="printco-brand-lockup">
             <img className="printco-hero-logo" src="/printco-logo.png" alt="Logo Print.co" />
             <h1>Send, Print, Done</h1>
           </div>
-          <p>Ruang kerja kecil untuk mengelola setiap pesanan, dari lembar pertama hingga selesai.</p>
+          <p>Kirim file yang ingin dicetak. Kami urus prosesnya sampai pesanan siap diambil.</p>
         </div>
         <div className="paper-stack" aria-hidden="true">
           <div className="paper paper-back"><span>R / C</span></div>

@@ -116,7 +116,6 @@
 .payment-received-toggle small { margin-top: 4px; color: #969991; font-size: 8px; }
 .inventory-heading-actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .inventory-heading-actions .button { min-height: 36px; white-space: nowrap; }
-.demo-item-badge { margin-left: 6px; padding: 3px 4px; color: #8c7049; background: #f7f0e2; border-radius: 3px; font: normal 7px var(--mono); letter-spacing: .4px; vertical-align: 1px; }
 .service-management-page { display: grid; gap: 13px; }
 .service-inline-list { display: grid; }
 .service-inline-row { display: grid; grid-template-columns: 31px minmax(150px, 1.3fr) minmax(115px, .75fr) minmax(140px, .85fr) auto; align-items: end; gap: 10px; padding: 12px 0 9px; border-bottom: 1px solid #efeee8; }

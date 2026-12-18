@@ -55,15 +55,6 @@ const DEFAULT_TARIF = {
   })),
 };
 
-const DEMO_INVENTORY = [
-  { nama: 'Kertas HVS A4 80 gsm (Demo)', kategori: 'bahan_cetak', jumlah: 1250, satuan: 'lembar', batas_minimum: 200 },
-  { nama: 'Kertas HVS F4 70 gsm (Demo)', kategori: 'bahan_cetak', jumlah: 900, satuan: 'lembar', batas_minimum: 150 },
-  { nama: 'Tinta printer hitam (Demo)', kategori: 'bahan_cetak', jumlah: 3, satuan: 'botol', batas_minimum: 2 },
-  { nama: 'Laminasi glossy A4 (Demo)', kategori: 'bahan_cetak', jumlah: 80, satuan: 'lembar', batas_minimum: 20 },
-  { nama: 'Map plastik (Demo)', kategori: 'produk_jual', jumlah: 24, satuan: 'buah', batas_minimum: 5, harga_jual: 3000 },
-  { nama: 'Sampul jilid bening (Demo)', kategori: 'produk_jual', jumlah: 35, satuan: 'buah', batas_minimum: 8, harga_jual: 2500 },
-];
-
 const metodePembayaran = () => ({
   bank: process.env.PAYMENT_BANK_NAME || 'Bank Demo',
   nama_pemilik: process.env.PAYMENT_ACCOUNT_HOLDER || 'Ruang Cetak Demo',
@@ -72,9 +63,10 @@ const metodePembayaran = () => ({
   gambar_qris: process.env.PAYMENT_QRIS_IMAGE_URL || '',
   nama_e_wallet: process.env.PAYMENT_EWALLET_NAME || 'E-Wallet Demo',
   nomor_e_wallet: process.env.PAYMENT_EWALLET_NUMBER || '0000000000',
+  qris_demo: !process.env.PAYMENT_QRIS_IMAGE_URL,
   demo: !process.env.PAYMENT_QRIS_IMAGE_URL
     || !process.env.PAYMENT_ACCOUNT_NUMBER
     || process.env.PAYMENT_ACCOUNT_NUMBER === '0000000000',
 });
 
-module.exports = { DEFAULT_TARIF, DEMO_INVENTORY, LAYANAN_DASAR, OPSI_DASAR, metodePembayaran };
+module.exports = { DEFAULT_TARIF, LAYANAN_DASAR, OPSI_DASAR, metodePembayaran };

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export default function LandingPage({ onStart }) {
+export default function LandingPage({ onStart, initialSection = 'info' }) {
   const [activeSection, setActiveSection] = useState('info')
   const services = [
     { name: 'Print dokumen', detail: 'Per halaman' },
@@ -14,6 +14,7 @@ export default function LandingPage({ onStart }) {
     { number: '03', title: 'Atur pesanan', text: 'Tentukan jumlah, ukuran, opsi layanan, dan detail pesanan.' },
     { number: '04', title: 'Bayar & kirim bukti', text: 'Lakukan pembayaran sesuai metode yang tersedia, lalu unggah bukti pembayaran.' },
     { number: '05', title: 'Konfirmasi', text: 'Pesanan dikirim untuk dikonfirmasi dan progresnya dapat dipantau.' },
+    { number: '06', title: 'Ambil pesanan', text: 'Datang ke toko setelah pesanan selesai dan ambil hasil cetak Anda.' },
   ]
 
   useEffect(() => {
@@ -35,11 +36,14 @@ export default function LandingPage({ onStart }) {
     }, { threshold: .16, rootMargin: '0px 0px -8% 0px' })
 
     document.querySelectorAll('.landing-reveal').forEach((element) => revealObserver.observe(element))
+    window.requestAnimationFrame(() => {
+      document.getElementById(initialSection)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    })
     return () => {
       observer.disconnect()
       revealObserver.disconnect()
     }
-  }, [])
+  }, [initialSection])
 
   const scrollToSection = (id) => {
     setActiveSection(id)
@@ -81,7 +85,7 @@ export default function LandingPage({ onStart }) {
       <section className="landing-steps" id="cara-pesan">
         <div className="landing-section-heading landing-reveal">
           <span>CARANYA MUDAH</span>
-          <h2>Pesan dalam lima langkah.</h2>
+          <h2>Pesan dalam enam langkah.</h2>
         </div>
         <div className="landing-step-grid">
           {steps.map((step) => (

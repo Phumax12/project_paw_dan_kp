@@ -35,7 +35,6 @@ export default function InventoryManager({ token }) {
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
-  const [seeding, setSeeding] = useState(false)
 
   const refresh = useCallback(async () => {
     const result = await apiRequest('/admin/stok', { token })
@@ -122,35 +121,12 @@ export default function InventoryManager({ token }) {
     }
   }
 
-  const addDemoItems = async () => {
-    setSeeding(true)
-    setError('')
-    setNotice('')
-    try {
-      const result = await apiRequest('/admin/stok/dummy', { method: 'POST', token })
-      setItems((current) => {
-        const byId = new Map(current.map((item) => [item._id, item]))
-        result.data.forEach((item) => byId.set(item._id, item))
-        return Array.from(byId.values()).sort((left, right) => (
-          left.kategori.localeCompare(right.kategori) || left.nama.localeCompare(right.nama)
-        ))
-      })
-      setNotice(result.ditambahkan
-        ? `${result.ditambahkan} data dummy berhasil ditambahkan.`
-        : 'Data dummy sudah tersedia; stok yang sudah diedit tidak ditimpa.')
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setSeeding(false)
-    }
-  }
-
   const visibleItems = items.filter((item) => category === 'semua' || item.kategori === category)
   const lowCount = items.filter((item) => Number(item.jumlah) < 15).length
 
   return (
     <section className="customer-card management-section">
-      <div className="management-section-heading"><div><span className="eyebrow">INVENTARIS TOKO</span><h2>Barang & persediaan</h2><p>Kelola persediaan bahan cetak dan produk yang dijual di toko.</p></div><div className="inventory-heading-actions"><button className="button button-quiet" type="button" disabled={Boolean(seeding || editingId || savingId || adding)} onClick={addDemoItems}>{seeding ? 'Menambahkan…' : '＋ Tambah data dummy'}</button></div></div>
+      <div className="management-section-heading"><div><span className="eyebrow">INVENTARIS TOKO</span><h2>Barang & persediaan</h2><p>Kelola persediaan bahan cetak dan produk yang dijual di toko.</p></div></div>
       <div className="management-toolbar"><div className="management-summary"><span><b>{items.length}</b> item stok</span><span className={lowCount ? 'low-stock-text' : ''}><b>{lowCount}</b> perlu restok</span></div><select className="filter-select" aria-label="Filter kategori stok" value={category} disabled={Boolean(editingId || savingId)} onChange={(event) => setCategory(event.target.value)}><option value="semua">Semua kategori</option><option value="bahan_cetak">Bahan cetak</option><option value="produk_jual">Produk jual</option></select></div>
       {error && <p className="form-message error-message" role="alert">{error}</p>}
       {notice && <p className="form-message success-message" role="status">{notice}</p>}
@@ -171,7 +147,7 @@ export default function InventoryManager({ token }) {
               </form>
             </article>
             : <article className="management-row stock-row" key={item._id}>
-              <div className="management-row-main"><span className={low ? 'stock-indicator low' : 'stock-indicator'}>{low ? '!' : '✓'}</span><div><strong>{item.nama}{item.data_dummy && <i className="demo-item-badge">DEMO</i>}</strong><small>{CATEGORY_LABELS[item.kategori]} · minimum {item.batas_minimum} {item.satuan}</small></div></div>
+              <div className="management-row-main"><span className={low ? 'stock-indicator low' : 'stock-indicator'}>{low ? '!' : '✓'}</span><div><strong>{item.nama}</strong><small>{CATEGORY_LABELS[item.kategori]} · minimum {item.batas_minimum} {item.satuan}</small></div></div>
               <div className="stock-quantity"><strong className={low ? 'low-stock-text' : ''}>{item.jumlah} <small>{item.satuan}</small></strong>{item.kategori === 'produk_jual' && <span>{formatCurrency(item.harga_jual)}</span>}</div>
               <div className="management-row-actions"><button type="button" className="button button-quiet" disabled={Boolean(editingId || savingId)} onClick={() => beginEdit(item)}>Edit</button><button type="button" className="management-delete" disabled={Boolean(editingId || savingId)} onClick={() => remove(item)}>Hapus</button></div>
             </article>
@@ -179,8 +155,8 @@ export default function InventoryManager({ token }) {
       </div> : <div className="management-empty">Belum ada data stok untuk kategori ini.</div>}
       <form className="management-add-inline stock-add-inline" onSubmit={(event) => save(event, '', newItem)}>
         <div className="management-add-heading"><span className="eyebrow">TAMBAHKAN BARANG</span><strong>Barang baru</strong></div>
-        <div className="stock-inline-fields"><StockFields value={newItem} disabled={Boolean(editingId || savingId || adding || seeding)} onChange={(field, value) => setNewItem((current) => ({ ...current, [field]: value }))} /></div>
-        <button type="submit" className="button button-coral" disabled={Boolean(editingId || savingId || adding || seeding)}>{adding ? 'Menambahkan…' : '＋ Tambah barang'}</button>
+        <div className="stock-inline-fields"><StockFields value={newItem} disabled={Boolean(editingId || savingId || adding)} onChange={(field, value) => setNewItem((current) => ({ ...current, [field]: value }))} /></div>
+        <button type="submit" className="button button-coral" disabled={Boolean(editingId || savingId || adding)}>{adding ? 'Menambahkan…' : '＋ Tambah barang'}</button>
       </form>
     </section>
   )

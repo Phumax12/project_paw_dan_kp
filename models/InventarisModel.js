@@ -7,7 +7,6 @@ const inventarisSchema = new mongoose.Schema({
   satuan: { type: String, required: true, trim: true, maxlength: 24 },
   batas_minimum: { type: Number, required: true, min: 0, default: 0 },
   harga_jual: { type: Number, min: 0, default: 0 },
-  data_dummy: { type: Boolean, default: false },
 }, { timestamps: true });
 
 inventarisSchema.index({ nama: 1, kategori: 1 }, { unique: true });

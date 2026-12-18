@@ -1,5 +1,6 @@
 const path = require('node:path');
 const Counter = require('../models/CounterModel');
+const PesananPrint = require('../models/PesananPrintModel');
 const { DIREKTORI_UPLOAD } = require('../middlewares/uploadPesanan');
 const { OPSI_DASAR } = require('../config/printCatalog');
 const { errorHttp } = require('../middlewares/errorHandler');
@@ -134,13 +135,15 @@ function hitungTotal(rincian, spesifikasi, tarif) {
 }
 
 const buatKodePesanan = async () => {
-  const tanggal = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-  const counter = await Counter.findOneAndUpdate(
-    { _id: `pesanan-${tanggal}` },
-    { $inc: { urutan: 1 } },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
-  );
-  return `PSN-${tanggal}-${String(counter.urutan).padStart(4, '0')}`;
+  while (true) {
+    const counter = await Counter.findOneAndUpdate(
+      { _id: 'pesanan-global' },
+      { $inc: { urutan: 1 } },
+      { upsert: true, new: true, setDefaultsOnInsert: true },
+    );
+    const kodePesanan = `PSN-${String(counter.urutan).padStart(3, '0')}`;
+    if (!await PesananPrint.exists({ kode_pesanan: kodePesanan })) return kodePesanan;
+  }
 };
 
 const simpanMetadataFile = (file) => ({

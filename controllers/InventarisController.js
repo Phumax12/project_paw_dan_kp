@@ -1,6 +1,5 @@
 const Inventaris = require('../models/InventarisModel');
 const { errorHttp } = require('../middlewares/errorHandler');
-const { DEMO_INVENTORY } = require('../config/printCatalog');
 
 const validasiItem = (body) => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -54,20 +53,4 @@ exports.remove = async (req, res) => {
   const item = await Inventaris.findByIdAndDelete(req.params.id);
   if (!item) throw errorHttp(404, 'Data stok tidak ditemukan');
   res.status(204).send();
-};
-
-exports.createDemo = async (req, res) => {
-  const result = await Inventaris.bulkWrite(DEMO_INVENTORY.map((item) => ({
-    updateOne: {
-      filter: { nama: item.nama, kategori: item.kategori },
-      update: { $setOnInsert: { ...item, data_dummy: true } },
-      upsert: true,
-    },
-  })));
-  const items = await Inventaris.find({ data_dummy: true }).sort({ kategori: 1, nama: 1 });
-  res.json({
-    ditambahkan: result.upsertedCount,
-    count: items.length,
-    data: items,
-  });
 };

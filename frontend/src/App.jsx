@@ -13,6 +13,7 @@ export default function App() {
   const [session, setSession] = useState(() => initialToken ? { token: initialToken, user: null } : null)
   const [checkingSession, setCheckingSession] = useState(() => Boolean(initialToken))
   const [showLanding, setShowLanding] = useState(true)
+  const [landingSection, setLandingSection] = useState('info')
 
   useEffect(() => {
     if (!initialToken) return
@@ -38,8 +39,8 @@ export default function App() {
   if (checkingSession) return <div className="app-loading"><span className="spinner" /> Menyiapkan ruang kerja…</div>
   if (!session) {
     return showLanding
-      ? <div className="page-transition page-transition-forward"><LandingPage onStart={() => setShowLanding(false)} /></div>
-      : <div className="page-transition page-transition-forward"><AuthScreen onAuthenticated={onAuthenticated} /></div>
+      ? <div className="page-transition page-transition-forward"><LandingPage initialSection={landingSection} onStart={() => setShowLanding(false)} /></div>
+      : <div className="page-transition page-transition-forward"><AuthScreen onAuthenticated={onAuthenticated} onNavigateLanding={(section) => { setLandingSection(section); setShowLanding(true) }} /></div>
   }
   if (session.user.role === 'admin' || session.user.role === 'pegawai') {
     return <AdminPortal token={session.token} user={session.user} onLogout={logout} />

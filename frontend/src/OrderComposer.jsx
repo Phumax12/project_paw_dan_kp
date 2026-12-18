@@ -76,7 +76,6 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
   const [files, setFiles] = useState([])
   const [selectedFileId, setSelectedFileId] = useState('')
   const [whatsapp, setWhatsapp] = useState(user.no_whatsapp || '')
-  const [paymentMethod, setPaymentMethod] = useState('transfer_bank')
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -227,7 +226,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       })),
       no_whatsapp: whatsapp.trim(),
       catatan: note,
-      metode_pembayaran: paymentMethod,
+      metode_pembayaran: 'qris',
     }))
     files.forEach(({ file }) => formData.append('berkas', file, file.name))
 
@@ -321,11 +320,13 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       </section>
 
       <section className="customer-card payment-choice-card">
-        <div className="card-heading"><div><h2>Pilih metode pembayaran</h2></div></div>
-        <div className="payment-choice-list">
-          <label className={paymentMethod === 'transfer_bank' ? 'payment-choice selected' : 'payment-choice'}><input type="radio" name="payment-method" value="transfer_bank" checked={paymentMethod === 'transfer_bank'} onChange={() => setPaymentMethod('transfer_bank')} /><span className="payment-choice-icon">↗</span><span><strong>Transfer bank</strong><small>{tariff.pembayaran.bank} · {tariff.pembayaran.nomor_rekening}</small></span><i /></label>
-          <label className={paymentMethod === 'qris' ? 'payment-choice selected' : 'payment-choice'}><input type="radio" name="payment-method" value="qris" checked={paymentMethod === 'qris'} onChange={() => setPaymentMethod('qris')} /><span className="payment-choice-icon qris-icon">▦</span><span><strong>QRIS</strong><small>{tariff.pembayaran.label_qris}</small></span><i /></label>
-          <label className={paymentMethod === 'e_wallet' ? 'payment-choice selected' : 'payment-choice'}><input type="radio" name="payment-method" value="e_wallet" checked={paymentMethod === 'e_wallet'} onChange={() => setPaymentMethod('e_wallet')} /><span className="payment-choice-icon e-wallet-icon">EW</span><span><strong>E-Wallet</strong><small>{tariff.pembayaran.nama_e_wallet} · {tariff.pembayaran.nomor_e_wallet}</small></span><i /></label>
+        <div className="card-heading"><div><h2>Pembayaran</h2></div></div>
+        <div className="payment-choice-list single-payment-choice">
+          <div className="payment-choice selected" aria-label="Metode pembayaran QRIS">
+            <span className="payment-choice-icon qris-icon" aria-hidden="true">▦</span>
+            <span><strong>QRIS</strong><small>{tariff.pembayaran.label_qris}</small></span>
+            <i aria-hidden="true" />
+          </div>
         </div>
       </section>
 
