@@ -41,6 +41,43 @@
 .portal-content > .page-footer { margin-top: 20px; }
 
 .customer-order-form { display: grid; gap: 14px; }
+.offline-customer-card {
+  background: linear-gradient(135deg, #fff 0%, #f7fbff 100%);
+  border-color: #d7e6f4;
+}
+.offline-customer-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.offline-customer-fields > label {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  padding: 13px 14px;
+  color: #34516f;
+  background: rgba(242, 247, 253, .82);
+  border: 1px solid #dce8f5;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.offline-customer-fields input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  color: #17324f;
+  background: #fff;
+  border: 1px solid #cfdeed;
+  border-radius: 10px;
+  font: 14px/1.4 var(--sans);
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.offline-customer-fields input::placeholder { color: #9aacc0; }
+.offline-customer-fields input:hover { border-color: #a9c8e8; }
+.offline-customer-fields input:focus {
+  border-color: #6ea8e4;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+  outline: none;
+}
 .customer-card { min-width: 0; padding: 21px; background: var(--paper); border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 3px 14px rgba(38,42,37,.018); }
 .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
 .card-heading h2, .customer-empty h2 { margin: 6px 0 4px; color: #333a34; font: 500 21px var(--serif); letter-spacing: -.3px; }
@@ -301,6 +338,9 @@
   .card-heading p { font-size: 9px; line-height: 1.45; }
   .customer-identity { padding: 12px 13px; }
   .customer-identity .card-heading { margin-bottom: 8px; }
+  .offline-customer-fields { grid-template-columns: 1fr; gap: 10px; }
+  .offline-customer-fields > label { gap: 6px; padding: 11px 12px; font-size: 11px; }
+  .offline-customer-fields input { height: 42px; font-size: 13px; }
   .identity-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .identity-fields > div { padding: 8px 9px; }
   .identity-fields .identity-field-label { font-size: 10px; }

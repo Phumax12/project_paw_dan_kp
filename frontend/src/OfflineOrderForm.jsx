@@ -67,9 +67,9 @@ export default function OfflineOrderForm({ token, tariff, onCreated }) {
 
   return (
     <form className="customer-order-form offline-order-form" onSubmit={submit}>
-      <section className="customer-card">
+      <section className="customer-card offline-customer-card">
         <div className="card-heading"><div><span className="eyebrow">PESANAN WALK-IN</span><h2>Data pelanggan toko</h2><p>Kode pesanan dibuat otomatis. Nomor WhatsApp boleh dikosongkan.</p></div></div>
-        <div className="form-columns"><label>Nama pelanggan<input required maxLength="100" value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama pelanggan" /></label><label>Nomor WhatsApp<input type="tel" pattern="\+?[0-9][0-9\s()-]{7,19}" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+62 812-3456-7890 (opsional)" /></label></div>
+        <div className="form-columns offline-customer-fields"><label>Nama pelanggan<input required maxLength="100" value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama pelanggan" /></label><label>Nomor WhatsApp<input type="tel" pattern="\+?[0-9][0-9\s()-]{7,19}" value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} placeholder="+62 812-3456-7890 (opsional)" /></label></div>
       </section>
 
       <section className="customer-card">

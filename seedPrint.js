@@ -14,10 +14,8 @@ const LayananPrint = require('./models/LayananPrintModel');
 const PesananPrint = require('./models/PesananPrintModel');
 
 const USERS = [
-  { username: 'admin', no_whatsapp: '081200000000', password: 'Admin12345', role: 'admin' },
-  { username: 'budi', no_whatsapp: '081200000013', password: 'User12345', role: 'user' },
-  { username: 'siti', no_whatsapp: '081200000014', password: 'User12345', role: 'user' },
-  { username: 'joko', no_whatsapp: '081200000015', password: 'joko12345', role: 'pegawai'}
+  { username: 'Admin', no_whatsapp: '081200000000', password: 'Admin12345', role: 'admin' },
+  { username: 'Pegawai', no_whatsapp: '081200000013', password: 'Pegawai12345', role: 'pegawai' }
 ];
 
 const LAYANAN = [
