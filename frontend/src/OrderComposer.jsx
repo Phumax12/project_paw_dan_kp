@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { apiRequest, formatCurrency } from './api'
+import DropdownSelect from './DropdownSelect'
 import ManagementModal from './ManagementModal'
 import { estimateTotal, formatSpecifications, initialSpecs } from './orderPricing'
 
@@ -25,10 +26,18 @@ function ServiceLineEditor({ line, position, tariff, onUpdate, onRemove, reserve
       <div className="form-columns customer-line-fields">
         <div>
           <label htmlFor={`service-kind-${line.id}`}>Jenis layanan</label>
-          <select id={`service-kind-${line.id}`} required value={line.kode_layanan} onChange={(event) => onUpdate(line.id, 'kode_layanan', event.target.value)}>
-            <option value="" disabled>Pilih layanan</option>
-            {tariff.layanan.map((item) => <option key={item.kode} value={item.kode} disabled={reservedServices.includes(item.kode)}>{item.nama}</option>)}
-          </select>
+          <DropdownSelect
+            id={`service-kind-${line.id}`}
+            required
+            value={line.kode_layanan}
+            placeholder="Pilih layanan"
+            options={tariff.layanan.map((item) => ({
+              value: item.kode,
+              label: item.nama,
+              disabled: reservedServices.includes(item.kode),
+            }))}
+            onChange={(value) => onUpdate(line.id, 'kode_layanan', value)}
+          />
         </div>
         <div>
           <label htmlFor={`pages-${line.id}`}>Jumlah halaman</label>
@@ -44,9 +53,15 @@ function ServiceLineEditor({ line, position, tariff, onUpdate, onRemove, reserve
         <div className="specification-grid">
           {tariff.opsi.map((group) => <div key={group.kode}>
             <label htmlFor={`spec-${line.id}-${group.kode}`}>{group.nama}</label>
-            <select id={`spec-${line.id}-${group.kode}`} value={line.spesifikasi[group.kode]} onChange={(event) => onUpdate(line.id, 'spesifikasi', { ...line.spesifikasi, [group.kode]: event.target.value })}>
-              {group.pilihan.map((choice) => <option key={choice.kode} value={choice.kode}>{choice.nama}{choice.harga_tambahan ? ` (+${formatCurrency(choice.harga_tambahan)}/${group.basis})` : ''}</option>)}
-            </select>
+            <DropdownSelect
+              id={`spec-${line.id}-${group.kode}`}
+              value={line.spesifikasi[group.kode]}
+              options={group.pilihan.map((choice) => ({
+                value: choice.kode,
+                label: `${choice.nama}${choice.harga_tambahan ? ` (+${formatCurrency(choice.harga_tambahan)}/${group.basis})` : ''}`,
+              }))}
+              onChange={(value) => onUpdate(line.id, 'spesifikasi', { ...line.spesifikasi, [group.kode]: value })}
+            />
           </div>)}
         </div>
       </div>
