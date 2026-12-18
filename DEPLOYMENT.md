@@ -1,30 +1,23 @@
-# Deployment
+# Vercel Deployment
 
-The production layout is a static frontend on Vercel and the Express API on Render. MongoDB Atlas stores application data and uploaded order files using GridFS. This requires no separate file-storage account or credentials.
+The frontend and Express API deploy together to Vercel. MongoDB Atlas stores application data and uploaded files through GridFS; no Render service or separate file-storage account is required.
 
-## Render API
+## Vercel project
 
-Create a Render Web Service from this repository and select the Docker runtime. The root `Dockerfile` installs LibreOffice for page counting and starts the Express API.
+Import this repository into Vercel and deploy the `main` branch. The repository's `vercel.json` builds the Vite frontend and routes API paths to the Express function in `api/index.js`.
 
-Set these Environment Variables in Render:
+Set these server-side Environment Variables in Vercel for Production (and Preview if needed):
 
-- `NODE_ENV=production`
 - `DB_URI` — MongoDB Atlas connection string
-- `JWT_SECRET` — a new, long random secret
-- `CORS_ORIGIN` — the Vercel site origin, such as `https://your-site.vercel.app`
+- `JWT_SECRET` — a long, newly generated random secret
+- `MONGODB_DNS_SERVERS=1.1.1.1,1.0.0.1` — optional; use only if the function cannot resolve Atlas SRV DNS
 
-Uploaded files share MongoDB Atlas storage with application data, so monitor the cluster's storage usage. Add `MONGODB_DNS_SERVERS=1.1.1.1,1.0.0.1` only if the Render service has the same Atlas SRV DNS resolution issue.
+Do not set `VITE_API_URL` for this same-origin deployment and do not use `VITE_` for secrets. Do not upload `.env` to GitHub. Set `DB_URI` and `JWT_SECRET` directly in Vercel's project settings.
 
-Render provides `PORT`; the server uses it automatically. After deployment, opening the API root URL should return `{"message":"API Jasa Print berjalan"}`.
+## Vercel Hobby limitations
 
-## Vercel frontend
+Vercel Functions accept request bodies up to 4.5 MB by default. This project caps combined uploaded files at 3 MB per request to leave room for multipart data, and accepts PDF or PNG/JPG images only. Convert Word, Excel, or PowerPoint documents to PDF before uploading. The Vercel deployment cannot run the LibreOffice renderer.
 
-Import the same repository into Vercel. Set this build-time Environment Variable:
+Uploaded files are stored in Atlas GridFS, not on Vercel's temporary filesystem. Monitor Atlas storage because file data shares the cluster's storage quota with application records.
 
-- `VITE_API_URL` — the full Render API origin, such as `https://your-api.onrender.com`
-
-Set it for each deployment environment you use and redeploy after changing it. The API's `CORS_ORIGIN` must exactly match the deployed Vercel origin.
-
-## Existing files
-
-Existing order files stored on a developer's computer are not automatically copied to Atlas, so those old attachments will not be available on Render unless migrated separately. New uploads use GridFS in production and local disk in development.
+Existing attachments stored only on a developer's computer are not automatically copied to Atlas and will not be available after deployment unless migrated separately.

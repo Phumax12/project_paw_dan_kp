@@ -7,6 +7,7 @@ const STATUS_LABELS = {
   sedang_dikerjakan: 'Sedang dalam proses',
   selesai: 'Selesai',
 }
+const MAX_BUKTI_BYTES = 3 * 1024 * 1024
 
 export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
   const [uploading, setUploading] = useState('')
@@ -15,6 +16,10 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
   const uploadProof = async (orderId, file) => {
     if (!file) return
     setError('')
+    if (file.size > MAX_BUKTI_BYTES) {
+      setError('Ukuran bukti pembayaran maksimal 3 MB.')
+      return
+    }
     setUploading(orderId)
     const body = new FormData()
     body.append('bukti_pembayaran', file)
@@ -81,7 +86,7 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
                   ? <p>Kirim pembayaran ke e-wallet <b>{tariff.pembayaran.nama_e_wallet}</b>, nomor <b>{tariff.pembayaran.nomor_e_wallet}</b>.</p>
                   : <p>Pindai kode QRIS di atas dan bayar sesuai total pesanan.</p>}
               <label className="proof-upload"><span>{uploading === order._id ? 'Mengunggah…' : 'Pilih bukti transfer (gambar/PDF)'}</span><input type="file" accept=".pdf,image/png,image/jpeg" disabled={uploading === order._id} onChange={(event) => { uploadProof(order._id, event.target.files?.[0]); event.target.value = '' }} /></label>
-              <small className="proof-hint">Unggah bukti transfer. Pesanan diproses setelah admin mengonfirmasi pembayaran.</small>
+              <small className="proof-hint">Unggah PDF/gambar maksimal 3 MB. Pesanan diproses setelah admin mengonfirmasi pembayaran.</small>
             </div>}
             {proofPending && <p className="proof-hint">Admin akan memeriksa bukti pembayaran. Pesanan belum masuk proses cetak.</p>}
             {order.status_pembayaran === 'ditolak' && <p className="payment-rejected">Bukti pembayaran ditolak. Periksa kembali transfer dan unggah bukti yang benar.</p>}

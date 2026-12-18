@@ -119,7 +119,12 @@ async function hitungHalamanFile(lokasi, namaFile) {
   const ekstensi = path.extname(namaFile).toLowerCase();
   if (ekstensi === '.pdf') return hitungHalamanPdf(lokasi);
   if (EKSTENSI_GAMBAR.has(ekstensi)) return hitungHalamanGambar(lokasi, ekstensi);
-  if (EKSTENSI_OFFICE.has(ekstensi)) return hitungHalamanOffice(lokasi, ekstensi);
+  if (EKSTENSI_OFFICE.has(ekstensi)) {
+    if (process.env.VERCEL) {
+      throw errorHttp(400, 'Vercel hanya menerima PDF atau gambar. Ubah dokumen Office menjadi PDF sebelum diunggah.');
+    }
+    return hitungHalamanOffice(lokasi, ekstensi);
+  }
   throw errorHttp(400, 'Format file tidak didukung untuk menghitung halaman');
 }
 

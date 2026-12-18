@@ -7,9 +7,10 @@ const { GridFSBucket, ObjectId } = require('mongodb');
 const { errorHttp } = require('../middlewares/errorHandler');
 
 const NAMA_BUCKET = 'berkasPesanan';
+const DI_VERCEL = Boolean(process.env.VERCEL);
 const DIREKTORI_UPLOAD = process.env.UPLOAD_DIR
   ? path.resolve(process.env.UPLOAD_DIR)
-  : process.env.NODE_ENV === 'production'
+  : process.env.NODE_ENV === 'production' || DI_VERCEL
     ? path.join(os.tmpdir(), 'printco', 'uploads')
     : path.join(__dirname, '..', 'uploads', 'pesanan');
 const KUNCI_FILE_LOKAL = /^[a-f0-9]{40}$/;
@@ -32,7 +33,7 @@ function idGridFS(key) {
 }
 
 async function simpanBerkasUpload(file) {
-  if (process.env.NODE_ENV !== 'production') {
+  if (process.env.NODE_ENV !== 'production' && !DI_VERCEL) {
     file.storageKey = file.filename;
     return file.storageKey;
   }

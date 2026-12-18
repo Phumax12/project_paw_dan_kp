@@ -23,9 +23,9 @@ Atur `VITE_API_URL` untuk mengubah alamat API backend.
 
 Tarif bawaan adalah harga percobaan: print Rp500/halaman, fotokopi Rp300/halaman, scan Rp1.000/halaman, dan jilid Rp5.000/rangkap, ditambah opsi cetak yang dipilih. Tarif ini dapat diedit oleh admin. Database pengembangan lama yang tarifnya masih seluruhnya nol akan memakai harga percobaan; tarif yang telah diubah admin tidak ditimpa. QRIS Phumax Garage disajikan dari `frontend/public/qris-phumax.jpeg` melalui `PAYMENT_QRIS_IMAGE_URL=/qris-phumax.jpeg`; pelanggan memindai QR, membayar sesuai total pesanan, lalu mengunggah bukti untuk diverifikasi admin. Pembayaran belum diverifikasi otomatis. Ganti konfigurasi `PAYMENT_*` sebelum menerima pembayaran nyata.
 
-Unggahan disimpan privat pada folder `uploads/pesanan` di server lokal. Batasnya 20 file, 20 MB per file, dan 100 MB total per pesanan. Penyimpanan lokal hanya cocok untuk pengembangan; gunakan object storage persisten sebelum deploy ke serverless/Vercel.
+Unggahan lokal disimpan pada folder `uploads/pesanan`. Saat berjalan di Vercel, file disimpan privat di MongoDB Atlas GridFS. Batas upload Vercel adalah 3 MB total per permintaan dan format yang didukung adalah PDF serta gambar PNG/JPG; ubah dokumen Office ke PDF sebelum mengunggah.
 
-Jumlah halaman dihitung otomatis saat file dipilih: PDF dihitung dari jumlah halaman aslinya, gambar PNG/JPG dihitung satu halaman, dan dokumen Word/Excel/PowerPoint dirender ke PDF menggunakan LibreOffice. LibreOffice harus terpasang pada mesin backend; bila executable tidak ada di `PATH`, atur `LIBREOFFICE_PATH` ke lokasi `soffice.com` (Windows) atau `soffice` (Linux). Backend menghitung ulang halaman ketika pesanan dibuat agar total biaya memakai jumlah yang benar.
+Jumlah halaman dihitung otomatis saat file dipilih: PDF dihitung dari jumlah halaman aslinya dan gambar PNG/JPG dihitung satu halaman. Backend menghitung ulang halaman ketika pesanan dibuat agar total biaya memakai jumlah yang benar.
 
 API menggunakan `rincian_layanan` untuk daftar layanan, `spesifikasi` untuk opsi cetak, dan `bukti_pembayaran` untuk metadata bukti. Pesanan lama satu-layanan masih dapat dibaca admin.
 

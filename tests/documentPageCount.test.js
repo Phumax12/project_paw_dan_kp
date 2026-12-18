@@ -55,6 +55,20 @@ test('reports an explicit error when the Office renderer is unavailable', async 
   );
 });
 
+test('rejects Office files on Vercel and asks customers to convert them to PDF', async (t) => {
+  const previousVercel = process.env.VERCEL;
+  process.env.VERCEL = '1';
+  t.after(() => {
+    if (previousVercel === undefined) delete process.env.VERCEL;
+    else process.env.VERCEL = previousVercel;
+  });
+
+  await assert.rejects(
+    hitungHalamanFile('unused.docx', 'document.docx'),
+    (error) => error.status === 400 && /Ubah dokumen Office menjadi PDF/.test(error.message),
+  );
+});
+
 test('counts Office pages using LibreOffice when the renderer is installed', { skip: !libreOfficeAvailable }, async (t) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'printco-office-pages-test-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));

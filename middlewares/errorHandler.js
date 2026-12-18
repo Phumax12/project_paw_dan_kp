@@ -16,7 +16,7 @@ function errorHandler(err, req, res, next) {
   if (err.name === 'MulterError') {
     const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;
     const message = err.code === 'LIMIT_FILE_SIZE'
-      ? 'Ukuran file maksimal 20 MB'
+      ? `Ukuran file maksimal ${process.env.VERCEL ? '3 MB' : '20 MB'}`
       : 'Jumlah atau format unggahan tidak valid';
     return res.status(status).json({ message });
   }

@@ -3,9 +3,9 @@ import { apiRequest, formatCurrency } from './api'
 import ManagementModal from './ManagementModal'
 import { estimateTotal, formatSpecifications, initialSpecs } from './orderPricing'
 
-const ACCEPTED_FILES = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg'
-const MAX_FILE_BYTES = 20 * 1024 * 1024
-const MAX_TOTAL_BYTES = 100 * 1024 * 1024
+const ACCEPTED_FILES = '.pdf,.png,.jpg,.jpeg'
+const MAX_FILE_BYTES = 3 * 1024 * 1024
+const MAX_TOTAL_BYTES = 3 * 1024 * 1024
 const MAX_FILE_COUNT = 20
 
 function formatBytes(bytes) {
@@ -101,7 +101,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
         break
       }
       if (file.size > MAX_FILE_BYTES) {
-        setError(`${file.name}: ukuran file maksimal 20 MB.`)
+        setError(`${file.name}: ukuran file maksimal 3 MB.`)
         continue
       }
       const entry = { id: nextKey('file'), file }
@@ -109,7 +109,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       newFiles.push(entry)
     }
     if (combined.reduce((sum, entry) => sum + entry.file.size, 0) > MAX_TOTAL_BYTES) {
-      setError('Total ukuran file maksimal 100 MB.')
+      setError('Total ukuran semua file maksimal 3 MB per pesanan.')
       return
     }
     if (!newFiles.length) return
@@ -257,7 +257,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       </section>
 
       <section className="customer-card">
-        <div className="card-heading"><div><h2>Pilih file</h2><p>PDF, dokumen Office, atau gambar. Maks. 20 MB per file, 100 MB per pesanan.</p></div></div>
+        <div className="card-heading"><div><h2>Pilih file</h2><p>PDF atau gambar saja. Maks. total 3 MB per pesanan. Ubah dokumen Office menjadi PDF sebelum diunggah.</p></div></div>
         <div className="upload-dropzone">
           <span className="upload-symbol" aria-hidden="true">↑</span>
           <strong>{countingPages ? 'Sedang menghitung halaman…' : 'Pilih satu atau beberapa file'}</strong>
@@ -268,7 +268,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
           <input ref={fileInput} className="visually-hidden" type="file" accept={ACCEPTED_FILES} multiple disabled={countingPages} onChange={(event) => { addFiles(Array.from(event.target.files || [])); event.target.value = '' }} />
         </div>
         {files.length > 0 && <div className="selected-files">
-          <div className="selected-files-top"><strong>{files.length} file dipilih</strong><span>{formatBytes(totalBytes)} dari 100 MB</span></div>
+          <div className="selected-files-top"><strong>{files.length} file dipilih</strong><span>{formatBytes(totalBytes)} dari 3 MB</span></div>
           {multipleFiles && <p className="file-service-help">Pilih layanan untuk setiap file. Jumlah dan opsi cetak diatur melalui tombol pilih layanan.</p>}
           {files.map((entry) => {
             const fileLines = multipleFiles ? lines.filter((line) => line.file_id === entry.id && line.kode_layanan) : []
