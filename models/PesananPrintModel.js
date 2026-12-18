@@ -28,7 +28,7 @@ const rincianLayananSchema = new mongoose.Schema({
 
 const fileSchema = new mongoose.Schema({
   nama_asli: { type: String, required: true },
-  kunci_simpan: { type: String, required: true, match: /^[a-f0-9]{40}$/ },
+  kunci_simpan: { type: String, required: true, match: /^(?:[a-f0-9]{40}|gfs_[a-f0-9]{24})$/ },
   mime_type: { type: String, required: true },
   ukuran_byte: { type: Number, required: true, min: 1 },
   diunggah_pada: { type: Date, default: Date.now },

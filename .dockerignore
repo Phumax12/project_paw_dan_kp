@@ -1,0 +1,8 @@
+.env
+.git
+.gitignore
+node_modules
+frontend/node_modules
+frontend/dist
+uploads
+npm-debug.log

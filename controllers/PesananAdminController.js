@@ -1,13 +1,11 @@
-const fs = require('node:fs');
 const PesananPrint = require('../models/PesananPrintModel');
 const TarifPrint = require('../models/TarifPrintModel');
 const { errorHttp } = require('../middlewares/errorHandler');
+const { hapusFileTersimpan } = require('../services/fileStorageService');
 const {
   buatKodePesanan,
   formatPesanan,
   hitungTotal,
-  KUNCI_FILE_PATTERN,
-  lokasiFileSimpan,
   ambilRincian,
   ambilSpesifikasi,
   WHATSAPP_PATTERN,
@@ -130,13 +128,11 @@ exports.updateDetails = async (req, res) => {
 };
 
 exports.remove = async (req, res) => {
-  const pesanan = await PesananPrint.findByIdAndDelete(req.params.id);
+  const pesanan = await PesananPrint.findById(req.params.id);
   if (!pesanan) throw errorHttp(404, 'Pesanan tidak ditemukan');
   const berkas = [...pesanan.berkas];
   if (pesanan.bukti_pembayaran) berkas.push(pesanan.bukti_pembayaran);
-  await Promise.all(berkas.map((file) => {
-    if (!KUNCI_FILE_PATTERN.test(file.kunci_simpan || '')) return Promise.resolve();
-    return fs.promises.rm(lokasiFileSimpan(file.kunci_simpan), { force: true });
-  }));
+  await Promise.all(berkas.map((file) => hapusFileTersimpan(file.kunci_simpan)));
+  await pesanan.deleteOne();
   res.status(204).send();
 };

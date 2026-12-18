@@ -1,7 +1,14 @@
 require('dotenv').config({ quiet: true });
+const dns = require('node:dns');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+
+const dnsServers = process.env.MONGODB_DNS_SERVERS
+  ?.split(',')
+  .map((server) => server.trim())
+  .filter(Boolean);
+if (dnsServers?.length) dns.setServers(dnsServers);
 
 const logger = require('./middlewares/logger');
 const { notFoundHandler, errorHandler } = require('./middlewares/errorHandler');

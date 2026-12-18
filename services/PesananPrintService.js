@@ -1,14 +1,14 @@
 const path = require('node:path');
 const Counter = require('../models/CounterModel');
 const PesananPrint = require('../models/PesananPrintModel');
-const { DIREKTORI_UPLOAD } = require('../middlewares/uploadPesanan');
+const { DIREKTORI_UPLOAD } = require('./fileStorageService');
 const { OPSI_DASAR } = require('../config/printCatalog');
 const { errorHttp } = require('../middlewares/errorHandler');
 
 const BATAS_HALAMAN = 10000;
 const BATAS_RANGKAP = 1000;
 const WHATSAPP_PATTERN = /^\+?[0-9][0-9\s()-]{7,19}$/;
-const KUNCI_FILE_PATTERN = /^[a-f0-9]{40}$/;
+const KUNCI_FILE_PATTERN = /^(?:[a-f0-9]{40}|gfs_[a-f0-9]{24})$/;
 
 const cekJumlah = (value, label, maksimum) => {
   if (typeof value !== 'number' && typeof value !== 'string') {
@@ -148,13 +148,13 @@ const buatKodePesanan = async () => {
 
 const simpanMetadataFile = (file) => ({
   nama_asli: path.basename(file.originalname),
-  kunci_simpan: file.filename,
+  kunci_simpan: file.storageKey || file.filename,
   mime_type: file.mimetype,
   ukuran_byte: file.size,
 });
 
 const lokasiFileSimpan = (key) => {
-  if (typeof key !== 'string' || !KUNCI_FILE_PATTERN.test(key)) {
+  if (typeof key !== 'string' || !/^[a-f0-9]{40}$/.test(key)) {
     throw errorHttp(404, 'File tidak ditemukan');
   }
   return path.join(DIREKTORI_UPLOAD, key);

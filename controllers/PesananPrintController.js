@@ -1,16 +1,20 @@
-const fs = require('node:fs');
+const { pipeline } = require('node:stream/promises');
 const PesananPrint = require('../models/PesananPrintModel');
 const TarifPrint = require('../models/TarifPrintModel');
 const User = require('../models/userModel');
 const { hapusBerkasPesanan } = require('../middlewares/uploadPesanan');
 const { errorHttp } = require('../middlewares/errorHandler');
+const {
+  ambilAliranBerkas,
+  hapusFileTersimpan,
+  simpanBerkasUpload,
+} = require('../services/fileStorageService');
 const penghitungHalaman = require('../services/PenghitungHalamanService');
 const {
   buatKodePesanan,
   filterMilikPengguna,
   formatPesanan,
   hitungTotal,
-  lokasiFileSimpan,
   ambilRincian,
   ambilSpesifikasi,
   simpanMetadataFile,
@@ -55,6 +59,10 @@ exports.create = async (req, res) => {
       }
       pelanggan.no_whatsapp = body.no_whatsapp.trim();
       await pelanggan.save();
+    }
+
+    for (const file of req.files) {
+      await simpanBerkasUpload(file);
     }
 
     const pesanan = await PesananPrint.create({
@@ -132,12 +140,13 @@ exports.uploadBuktiPembayaran = async (req, res) => {
     }
 
     const buktiLama = pesanan.bukti_pembayaran;
+    await simpanBerkasUpload(req.file);
     pesanan.bukti_pembayaran = simpanMetadataFile(req.file);
     pesanan.status_pembayaran = 'menunggu_verifikasi';
     await pesanan.save();
     tersimpan = true;
     if (buktiLama?.kunci_simpan) {
-      await fs.promises.rm(lokasiFileSimpan(buktiLama.kunci_simpan), { force: true });
+      await hapusFileTersimpan(buktiLama.kunci_simpan);
     }
     res.json(formatPesanan(pesanan));
   } catch (error) {
@@ -154,12 +163,9 @@ exports.unduhFile = async (req, res) => {
     : pesanan.berkas.id(req.params.fileId);
   if (!file) throw errorHttp(404, 'File tidak ditemukan');
 
-  const lokasi = lokasiFileSimpan(file.kunci_simpan);
-  try {
-    await fs.promises.access(lokasi);
-  } catch (error) {
-    if (error.code === 'ENOENT') throw errorHttp(404, 'File tidak tersedia di penyimpanan');
-    throw error;
-  }
-  res.download(lokasi, file.nama_asli);
+  const { stream, contentType, contentLength } = await ambilAliranBerkas(file.kunci_simpan);
+  if (contentType || file.mime_type) res.type(contentType || file.mime_type);
+  if (contentLength) res.set('Content-Length', String(contentLength));
+  res.attachment(file.nama_asli);
+  await pipeline(stream, res);
 };

@@ -3,8 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const multer = require('multer');
 const { errorHttp } = require('./errorHandler');
+const {
+  DIREKTORI_UPLOAD,
+  hapusBerkasPesanan,
+  hapusFileUpload,
+} = require('../services/fileStorageService');
 
-const DIREKTORI_UPLOAD = path.join(__dirname, '..', 'uploads', 'pesanan');
 const UKURAN_MAKSIMUM = 20 * 1024 * 1024;
 const TOTAL_MAKSIMUM = 100 * 1024 * 1024;
 const EKSTENSI_DOKUMEN = new Set(['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.png', '.jpg', '.jpeg']);
@@ -87,15 +91,6 @@ async function batasTotalUpload(req, res, next) {
     return;
   }
   next();
-}
-
-async function hapusFileUpload(file) {
-  if (!file?.filename) return;
-  await fs.promises.rm(path.join(DIREKTORI_UPLOAD, file.filename), { force: true });
-}
-
-async function hapusBerkasPesanan(files = []) {
-  await Promise.all(files.map(hapusFileUpload));
 }
 
 module.exports = {
