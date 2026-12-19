@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiRequest, formatDate } from './api'
+import PasswordInput from './PasswordInput'
 
 export default function PeopleManager({ token, kind }) {
   const [accounts, setAccounts] = useState([])
@@ -151,7 +152,7 @@ export default function PeopleManager({ token, kind }) {
                 <div className="account-inline-fields">
                   <label>Nama akun<input required minLength="3" maxLength="40" autoComplete="off" disabled={savingId === account.id} value={draft.username} onChange={(event) => updateDraft(account.id, 'username', event.target.value)} aria-label={`Nama akun ${account.username}`} /></label>
                   <label>Nomor WhatsApp<input required type="tel" maxLength="21" pattern="\+?[0-9][0-9\s()-]{7,19}" disabled={savingId === account.id} value={draft.no_whatsapp} onChange={(event) => updateDraft(account.id, 'no_whatsapp', event.target.value)} aria-label={`Nomor WhatsApp ${account.username}`} /></label>
-                  <label>Kata sandi baru<input type="password" autoComplete="new-password" minLength="8" maxLength="72" placeholder="Opsional" disabled={savingId === account.id} value={draft.password} onChange={(event) => updateDraft(account.id, 'password', event.target.value)} aria-label={`Kata sandi baru ${account.username}`} /></label>
+                  <label>Kata sandi baru<PasswordInput autoComplete="new-password" minLength="8" maxLength="72" placeholder="Opsional" disabled={savingId === account.id} value={draft.password} onChange={(event) => updateDraft(account.id, 'password', event.target.value)} aria-label={`Kata sandi baru ${account.username}`} /></label>
                 </div>
                 {isEmployee && <span className="role-chip">PEGAWAI</span>}
                 <div className="management-row-actions">
@@ -174,7 +175,7 @@ export default function PeopleManager({ token, kind }) {
         <div className="management-add-heading"><span className="eyebrow">TAMBAHKAN {isEmployee ? 'PEGAWAI' : 'PELANGGAN'}</span><strong>{isEmployee ? 'Pegawai baru' : 'Pelanggan baru'}</strong></div>
         <label>Nama akun<input required minLength="3" maxLength="40" autoComplete="off" value={newAccount.username} disabled={Boolean(editingId || savingId || adding)} onChange={(event) => setNewAccount((current) => ({ ...current, username: event.target.value }))} /></label>
         <label>Nomor WhatsApp<input required type="tel" maxLength="21" pattern="\+?[0-9][0-9\s()-]{7,19}" value={newAccount.no_whatsapp} disabled={Boolean(editingId || savingId || adding)} onChange={(event) => setNewAccount((current) => ({ ...current, no_whatsapp: event.target.value }))} placeholder="+62 812-3456-7890" /></label>
-        <label>Kata sandi<input required type="password" autoComplete="new-password" minLength="8" maxLength="72" value={newAccount.password} disabled={Boolean(editingId || savingId || adding)} onChange={(event) => setNewAccount((current) => ({ ...current, password: event.target.value }))} /></label>
+        <label>Kata sandi<PasswordInput required autoComplete="new-password" minLength="8" maxLength="72" value={newAccount.password} disabled={Boolean(editingId || savingId || adding)} onChange={(event) => setNewAccount((current) => ({ ...current, password: event.target.value }))} /></label>
         <button type="submit" className="button button-coral" disabled={Boolean(editingId || savingId || adding)}>{adding ? 'Menambahkan…' : '＋ Tambah'}</button>
       </form>
     </section>

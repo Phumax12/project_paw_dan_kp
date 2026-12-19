@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { apiRequest } from './api'
+import PasswordInput from './PasswordInput'
 import useBrowserHistory from './useBrowserHistory'
 
 export default function AuthScreen({ onAuthenticated, onNavigateLanding }) {
@@ -120,7 +121,7 @@ export default function AuthScreen({ onAuthenticated, onNavigateLanding }) {
                   <input id="whatsapp-number" type="tel" autoComplete="tel" required pattern="\+?[0-9][0-9\s\(\)\-]{7,19}" value={form.no_whatsapp} onChange={(event) => setForm({ ...form, no_whatsapp: event.target.value })} placeholder="+62 812-3456-7890" />
                 </>}
                 <div className="label-row"><label htmlFor="password">Kata sandi</label>{mode === 'login' && <span>Minimal 8 karakter</span>}</div>
-                <input id="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Masukkan kata sandi" />
+                <PasswordInput id="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength="8" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="Masukkan kata sandi" />
               </>}
             {error && <p className="form-message error-message" role="alert">{error}</p>}
             {notice && <p className="form-message success-message" role="status">{notice}</p>}

@@ -36,6 +36,9 @@
 .account-inline-fields { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .account-inline-fields label { min-width: 0; display: grid; gap: 5px; color: #777c74; font-size: 8px; }
 .account-inline-fields input { width: 100%; min-width: 0; height: 34px; padding: 0 8px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 9px var(--sans); }
+.account-inline-fields .password-input-wrap input,
+.management-add-inline .password-input-wrap input { height: 34px; padding-right: 40px; }
+.password-visibility-toggle:focus-visible { outline: 2px solid rgba(37, 99, 235, .55); outline-offset: 1px; }
 .account-inline-form .role-chip { justify-self: start; }
 .stock-inline-edit-row { grid-template-columns: 31px minmax(0, 1fr); align-items: start; gap: 12px; padding-block: 13px; }
 .stock-inline-form { min-width: 0; display: grid; gap: 9px; }
