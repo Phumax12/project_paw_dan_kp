@@ -61,6 +61,14 @@
 
 * { box-sizing: border-box; }
 
+html,
+body,
+#root {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
 .page-transition {
   min-height: 100vh;
   animation: page-enter .42s cubic-bezier(.2,.75,.25,1) both;

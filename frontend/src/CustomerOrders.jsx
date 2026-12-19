@@ -61,7 +61,7 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
           {order.catatan && <p className="customer-order-note"><b>Catatan:</b> {order.catatan}</p>}
           <div className="customer-files">
             <strong>File pesanan</strong>
-            {order.berkas?.map((file) => <button key={file._id} type="button" className="file-download" onClick={() => downloadFile(`/pesanan-print/${order._id}/berkas/${file._id}`, token, file.nama_asli).catch((downloadError) => setError(downloadError.message))}>↓ {file.nama_asli}</button>)}
+            {order.berkas?.map((file) => <button key={file._id} type="button" className="file-download" title={file.nama_asli} onClick={() => downloadFile(`/pesanan-print/${order._id}/berkas/${file._id}`, token, file.nama_asli).catch((downloadError) => setError(downloadError.message))}><span>↓ {file.nama_asli}</span></button>)}
           </div>
           {!paid && order.metode_pembayaran === 'qris' && <section className="order-qris-card" aria-label="QRIS pembayaran">
             <div className="order-qris-image">
@@ -90,7 +90,7 @@ export default function CustomerOrders({ orders, token, tariff, onRefresh }) {
             </div>}
             {proofPending && <p className="proof-hint">Admin akan memeriksa bukti pembayaran. Pesanan belum masuk proses cetak.</p>}
             {order.status_pembayaran === 'ditolak' && <p className="payment-rejected">Bukti pembayaran ditolak. Periksa kembali transfer dan unggah bukti yang benar.</p>}
-            {order.bukti_pembayaran && <button type="button" className="file-download" onClick={() => downloadFile(`/pesanan-print/${order._id}/bukti-pembayaran`, token, order.bukti_pembayaran.nama_asli).catch((downloadError) => setError(downloadError.message))}>Lihat bukti yang dikirim: {order.bukti_pembayaran.nama_asli}</button>}
+            {order.bukti_pembayaran && <button type="button" className="file-download proof-file-download" title={order.bukti_pembayaran.nama_asli} onClick={() => downloadFile(`/pesanan-print/${order._id}/bukti-pembayaran`, token, order.bukti_pembayaran.nama_asli).catch((downloadError) => setError(downloadError.message))}><span>Lihat bukti yang dikirim: {order.bukti_pembayaran.nama_asli}</span></button>}
           </section>}
         </article>
       })}
