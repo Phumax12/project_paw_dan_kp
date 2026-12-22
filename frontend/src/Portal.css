@@ -126,7 +126,6 @@
 .file-service-modal-content .service-line-title strong { color: #17324f; font-size: 15px; }
 .file-service-modal-content .service-line-title small { font-size: 11px; }
 .file-service-modal-content .customer-line-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
-.file-service-modal-content .customer-line-fields > div:first-child { grid-column: 1 / -1; }
 .file-service-modal-content .customer-line-fields label,
 .file-service-modal-content .specification-grid label { margin: 3px 0 6px; color: #4c6782; font-size: 12px; }
 .file-service-modal-content .customer-line-fields input,
@@ -155,6 +154,14 @@
 .specification-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 12px; }
 .specification-grid > div { min-width: 0; }
 .specification-grid select { font-size: 9px; }
+.print-extra-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; margin-top: 12px; }
+.print-extra-option { min-height: 42px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.print-extra-choice { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.print-extra-choice input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #b8340f; }
+.print-extra-price { margin-left: auto; color: #637b95; font-size: 9px; font-weight: 500; white-space: nowrap; }
+.fotocopy-copies { display: flex; align-items: center; gap: 6px; margin-left: auto; color: #656a63; font-size: 9px; }
+.fotocopy-copies label { margin: 0; white-space: nowrap; }
+.fotocopy-copies input { width: 58px; height: 30px; padding: 0 6px; border: 1px solid #e6e5de; border-radius: 4px; }
 .note-label { display: flex; justify-content: space-between; margin: 14px 0 6px; color: #62675f; font-size: 9px; font-weight: 600; }
 .note-label span { color: #a1a39c; font-weight: 400; }
 .customer-card textarea { width: 100%; min-height: 70px; resize: vertical; padding: 10px; color: #414740; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 10px/1.5 var(--sans); }
@@ -362,12 +369,14 @@
   .customer-service-line { padding: 10px; }
   .service-line-title { margin-bottom: 8px; }
   .customer-line-fields { grid-template-columns: 1fr 1fr; gap: 7px 8px; }
-  .customer-line-fields > div:first-child { grid-column: 1 / -1; }
+  .customer-service-line .customer-line-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .customer-service-line .customer-line-fields > div:first-child { grid-column: auto; }
   .customer-line-fields label, .specification-grid label { margin-bottom: 4px; }
   .customer-line-fields input, .customer-line-fields select { height: 34px; }
   .customer-card textarea { min-height: 58px; }
   .file-service-modal-content .card-heading { align-items: flex-start; }
   .specification-grid { grid-template-columns: 1fr 1fr; gap: 7px 9px; }
+  .print-extra-options { grid-template-columns: 1fr; }
   .payment-choice-list { grid-template-columns: 1fr; gap: 6px; }
   .payment-choice { min-height: 52px; padding: 8px 10px; }
   .payment-choice small { margin-top: 2px; }

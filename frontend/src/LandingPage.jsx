@@ -4,12 +4,12 @@ export default function LandingPage({ onStart, initialSection = 'info' }) {
   const [activeSection, setActiveSection] = useState('info')
   const services = [
     { name: 'Print dokumen', detail: 'Per halaman' },
-    { name: 'Fotokopi', detail: 'Per halaman' },
-    { name: 'Scan dokumen', detail: 'Per halaman' },
-    { name: 'Jilid dokumen', detail: 'Per rangkap' },
+    { name: 'Jilid', detail: 'Opsi hasil cetak' },
+    { name: 'Laminasi', detail: 'Opsi hasil cetak' },
+    { name: 'Fotocopy', detail: 'Pilihan rangkap' },
   ]
   const steps = [
-    { number: '01', title: 'Pilih layanan', text: 'Cetak, fotokopi, jilid, atau produk cetak lainnya sesuai kebutuhan.' },
+    { number: '01', title: 'Pilih layanan', text: 'Pilih cetak Print dan tentukan opsi hasil cetak yang dibutuhkan.' },
     { number: '02', title: 'Unggah berkas', text: 'Tambah dokumen atau gambar yang ingin diproses.' },
     { number: '03', title: 'Atur pesanan', text: 'Tentukan jumlah, ukuran, opsi layanan, dan detail pesanan.' },
     { number: '04', title: 'Bayar & kirim bukti', text: 'Lakukan pembayaran sesuai metode yang tersedia, lalu unggah bukti pembayaran.' },
@@ -65,12 +65,12 @@ export default function LandingPage({ onStart, initialSection = 'info' }) {
         <div className="landing-hero-copy landing-reveal">
           <span className="landing-eyebrow"><i /> SEND, PRINT, DONE</span>
           <h1>Semua kebutuhan cetak,<br />di satu tempat.</h1>
-          <p>Print.co melayani cetak dokumen, fotokopi, jilid, dan berbagai kebutuhan percetakan dengan proses pemesanan yang mudah dan terorganisir.</p>
+          <p>Print.co melayani cetak dokumen dengan pilihan jilid, laminasi, dan fotocopy sesuai kebutuhan pesanan.</p>
           <button type="button" className="landing-start-button" onClick={onStart}>Mulai pesanan <span aria-hidden="true">→</span></button>
         </div>
         <div className="landing-services landing-reveal" aria-label="Info layanan Print.co">
           <h2>Layanan tersedia</h2>
-          <p>Pilih layanan cetak yang sesuai kebutuhan Anda. Setiap pesanan dapat disesuaikan berdasarkan jumlah, ukuran, dan jenis layanan.</p>
+          <p>Pilih cetak Print, lalu tentukan jumlah halaman, rangkap, dan opsi hasil cetak.</p>
           <ul>
             {services.map((service) => (
               <li key={service.name}>

@@ -10,9 +10,7 @@ const serviceValues = (services) => Object.fromEntries(services.map((service) =>
 
 export default function ServiceManager({ token, config, onConfigChange }) {
   const [drafts, setDrafts] = useState(() => serviceValues(config.layanan))
-  const [newService, setNewService] = useState({ nama: '', satuan: 'halaman', harga_per_unit: '' })
   const [saving, setSaving] = useState('')
-  const [adding, setAdding] = useState(false)
   const [editingCode, setEditingCode] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -45,41 +43,6 @@ export default function ServiceManager({ token, config, onConfigChange }) {
       })
       await refresh('Layanan berhasil diperbarui.')
       setEditingCode('')
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setSaving('')
-    }
-  }
-
-  const add = async (event) => {
-    event.preventDefault()
-    setAdding(true)
-    setError('')
-    setNotice('')
-    try {
-      await apiRequest('/tarif-print/layanan', {
-        method: 'POST',
-        body: { ...newService, harga_per_unit: Number(newService.harga_per_unit) },
-        token,
-      })
-      await refresh('Layanan baru berhasil ditambahkan.')
-      setNewService({ nama: '', satuan: 'halaman', harga_per_unit: '' })
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setAdding(false)
-    }
-  }
-
-  const remove = async (service) => {
-    if (editingCode === service.kode) setEditingCode('')
-    setSaving(service.kode)
-    setError('')
-    setNotice('')
-    try {
-      await apiRequest(`/tarif-print/layanan/${service.kode}`, { method: 'DELETE', token })
-      await refresh('Layanan berhasil dihapus.')
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -131,20 +94,13 @@ export default function ServiceManager({ token, config, onConfigChange }) {
               </>}
               <div className="service-inline-actions">{isEditing
                 ? <><button type="button" className="button button-dark" disabled={saving === service.kode} onClick={() => save(service)}>{saving === service.kode ? 'Menyimpan…' : 'Simpan'}</button><button type="button" className="button button-quiet" disabled={saving === service.kode} onClick={() => cancelEdit(service)}>Batal</button></>
-                : <><button type="button" className="button button-quiet" disabled={Boolean(editingCode || saving)} onClick={() => beginEdit(service)}>Edit</button><button type="button" className="management-delete" disabled={Boolean(saving || editingCode)} onClick={() => remove(service)}>Hapus</button></>}
+                : <><button type="button" className="button button-quiet" disabled={Boolean(editingCode || saving)} onClick={() => beginEdit(service)}>Edit</button></>}
               </div>
               <small className="service-inline-code">Kode internal: {service.kode}</small>
             </article>
           })}
         </div>
         <p className="management-footnote">Kode internal layanan tidak berubah agar riwayat pesanan tetap konsisten.</p>
-        <form className="management-add-inline" onSubmit={add}>
-          <div className="management-add-heading"><span className="eyebrow">TAMBAHKAN LAYANAN</span><strong>Layanan baru</strong></div>
-          <label>Nama<input required maxLength="80" value={newService.nama} onChange={(event) => setNewService({ ...newService, nama: event.target.value })} placeholder="Contoh: Cetak foto" /></label>
-          <label>Satuan<select value={newService.satuan} onChange={(event) => setNewService({ ...newService, satuan: event.target.value })}><option value="halaman">Per halaman</option><option value="rangkap">Per rangkap</option></select></label>
-          <label>Harga (Rp)<input type="number" min="0" step="1" required value={newService.harga_per_unit} onChange={(event) => setNewService({ ...newService, harga_per_unit: event.target.value })} /></label>
-          <button type="submit" className="button button-coral" disabled={adding}>{adding ? 'Menambahkan…' : '＋ Tambah'}</button>
-        </form>
       </section>
       <TariffEditor key={serviceKey} token={token} config={config} onSaved={onConfigChange} />
     </div>

@@ -138,25 +138,28 @@ test('stores and prices print specifications independently for each service', as
   const colorLargeSpecs = { ...defaultSpecs, ukuran_kertas: 'a3', warna: 'warna' };
   const rincian = ambilRincian({
     rincian_layanan: [
-      { kode_layanan: 'print', jumlah_halaman: 2, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
-      { kode_layanan: 'fotokopi', jumlah_halaman: 3, jumlah_rangkap: 2, spesifikasi: colorLargeSpecs },
+      { kode_layanan: 'print', jumlah_halaman: 3, jumlah_rangkap: 2, spesifikasi: colorLargeSpecs },
     ],
   }, DEFAULT_TARIF);
 
-  assert.equal(hitungTotal(rincian, undefined, DEFAULT_TARIF), 11800);
+  assert.equal(hitungTotal(rincian, undefined, DEFAULT_TARIF), 12000);
+  const photocopyDetails = ambilRincian({
+    rincian_layanan: [{
+      kode_layanan: 'print',
+      jumlah_halaman: 2,
+      jumlah_rangkap: 1,
+      jumlah_rangkap_fotokopi: 3,
+      spesifikasi: { ...defaultSpecs, fotocopy: 'ya' },
+    }],
+  }, DEFAULT_TARIF);
+  assert.equal(hitungTotal(photocopyDetails, undefined, DEFAULT_TARIF), 2800);
   const order = new PesananPrint({
     kode_pesanan: 'PSN-20261216-0001',
     nama_pelanggan: 'Nina',
     rincian_layanan: rincian,
   });
   await order.validate();
-  assert.equal(order.rincian_layanan[1].spesifikasi.warna, 'warna');
-  assert.throws(() => ambilRincian({
-    rincian_layanan: [
-      { kode_layanan: 'print', jumlah_halaman: 1, jumlah_rangkap: 1, spesifikasi: defaultSpecs },
-      { kode_layanan: 'fotokopi', jumlah_halaman: 1, jumlah_rangkap: 1 },
-    ],
-  }, DEFAULT_TARIF), /Lengkapi pilihan spesifikasi untuk setiap layanan/);
+  assert.equal(order.rincian_layanan[0].spesifikasi.warna, 'warna');
 });
 
 test('associates services with files and permits a service once per file', async () => {
@@ -300,8 +303,8 @@ test('admin tariff updates accept configured rates and reject incomplete data', 
     { body: DEFAULT_TARIF },
     { json(data) { response = data; } },
   );
-  assert.equal(response.layanan.length, 4);
-  assert.equal(response.opsi.length, 6);
+  assert.equal(response.layanan.length, 1);
+  assert.equal(response.opsi.length, 7);
 
   await assert.rejects(
     tarifController.update({ body: { layanan: [null], opsi: [] } }, { json() {} }),
@@ -350,6 +353,52 @@ test('development tariff defaults migrate only untouched zero-rate records', asy
   TarifPrint.findOneAndUpdate = async () => productionTariff;
   await TarifPrint.getOrCreateDefault();
   assert.equal(productionTariff.saveCount, 0);
+});
+
+test('migrates legacy print options and adds photocopy to existing tariffs', async (t) => {
+  const originalFindOneAndUpdate = TarifPrint.findOneAndUpdate;
+  t.after(() => { TarifPrint.findOneAndUpdate = originalFindOneAndUpdate; });
+  const legacyOptions = DEFAULT_TARIF.opsi
+    .filter((group) => group.kode !== 'fotocopy')
+    .map((group) => {
+      if (group.kode === 'jilid') {
+        return {
+          ...group,
+          pilihan: [
+            { kode: 'tanpa', nama: 'Tanpa jilid', harga_tambahan: 0 },
+            { kode: 'staples', nama: 'Staples', harga_tambahan: 500 },
+            { kode: 'spiral', nama: 'Spiral', harga_tambahan: 4000 },
+            { kode: 'soft_cover', nama: 'Soft cover', harga_tambahan: 8000 },
+          ],
+        };
+      }
+      if (group.kode === 'laminasi_cover') {
+        return {
+          ...group,
+          pilihan: [
+            { kode: 'tanpa', nama: 'Tanpa laminasi', harga_tambahan: 0 },
+            { kode: 'glossy', nama: 'Glossy', harga_tambahan: 1800 },
+            { kode: 'doff', nama: 'Doff', harga_tambahan: 2500 },
+          ],
+        };
+      }
+      return group;
+    });
+  const tariff = {
+    layanan: DEFAULT_TARIF.layanan,
+    opsi: legacyOptions,
+    saveCount: 0,
+    set(values) { Object.assign(this, values); },
+    async save() { this.saveCount += 1; },
+  };
+  TarifPrint.findOneAndUpdate = async () => tariff;
+
+  await TarifPrint.getOrCreateDefault();
+
+  assert.equal(tariff.saveCount, 1);
+  assert.equal(tariff.opsi.find((group) => group.kode === 'fotocopy').pilihan.find((choice) => choice.kode === 'ya').harga_tambahan, 300);
+  assert.equal(tariff.opsi.find((group) => group.kode === 'jilid').pilihan.find((choice) => choice.kode === 'ya').harga_tambahan, 500);
+  assert.equal(tariff.opsi.find((group) => group.kode === 'laminasi_cover').pilihan.find((choice) => choice.kode === 'ya').harga_tambahan, 1800);
 });
 
 test('creates a paid walk-in order with a generated code and cash payment', async (t) => {
@@ -564,4 +613,35 @@ test('stock records support both materials and retail products with validated qu
     ),
     (error) => error.status === 400,
   );
+});
+
+test('seeds standard print supplies once without overwriting existing counts', async (t) => {
+  const Inventaris = require('../models/InventarisModel');
+  const InventarisSeeder = require('../models/InventarisSeederModel');
+  const { DEFAULT_STOCK, ensureDefaultStock } = require('../services/InventarisSeedService');
+  const originals = {
+    updateStock: Inventaris.updateOne,
+    findSeed: InventarisSeeder.findOne,
+    updateSeed: InventarisSeeder.updateOne,
+  };
+  t.after(() => {
+    Inventaris.updateOne = originals.updateStock;
+    InventarisSeeder.findOne = originals.findSeed;
+    InventarisSeeder.updateOne = originals.updateSeed;
+  });
+
+  const items = new Map([['Kertas HVS A4 70 gsm', { jumlah: 120, kategori: 'bahan_cetak' }]]);
+  let seedExists = false;
+  Inventaris.updateOne = async (filter, update) => {
+    if (!items.has(filter.nama)) items.set(filter.nama, update.$setOnInsert);
+  };
+  InventarisSeeder.findOne = async () => (seedExists ? { key: 'bahan-cetak-standar-v1' } : null);
+  InventarisSeeder.updateOne = async () => { seedExists = true; };
+
+  await ensureDefaultStock();
+
+  assert.equal(items.size, DEFAULT_STOCK.length);
+  assert.equal(items.get('Kertas HVS A4 70 gsm').jumlah, 120);
+  assert.equal(items.get('Plastik laminating A4').jumlah, 0);
+  assert.equal(seedExists, true);
 });

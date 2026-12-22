@@ -12,6 +12,7 @@ const spesifikasiSchema = new mongoose.Schema({
   sisi_cetak: String,
   jilid: String,
   laminasi_cover: String,
+  fotocopy: String,
 }, { _id: false });
 
 const rincianLayananSchema = new mongoose.Schema({
@@ -19,6 +20,7 @@ const rincianLayananSchema = new mongoose.Schema({
   nama_layanan: { type: String, trim: true },
   jumlah_halaman: { type: Number, min: 1 },
   jumlah_rangkap: { type: Number, min: 1 },
+  jumlah_rangkap_fotokopi: { type: Number, min: 1 },
   berkas_index: { type: Number, min: 0 },
   spesifikasi: { type: spesifikasiSchema, default: undefined },
   // Field ini tetap dipakai untuk membaca dokumen lama.

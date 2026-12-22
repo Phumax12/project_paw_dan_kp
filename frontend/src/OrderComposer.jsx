@@ -14,31 +14,24 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function ServiceLineEditor({ line, position, tariff, onUpdate, onRemove, reservedServices = [], autoCount = false }) {
+function ServiceLineEditor({ line, tariff, onUpdate, autoCount = false }) {
   const service = tariff.layanan.find((item) => item.kode === line.kode_layanan)
+  const toggleSpec = (groupCode, checked) => {
+    onUpdate(line.id, 'spesifikasi', {
+      ...line.spesifikasi,
+      [groupCode]: checked ? 'ya' : 'tanpa',
+    })
+  }
+  const regularGroups = tariff.opsi.filter((group) => !['jilid', 'laminasi_cover', 'fotocopy'].includes(group.kode))
+  const extraGroups = tariff.opsi.filter((group) => ['jilid', 'laminasi_cover', 'fotocopy'].includes(group.kode))
 
   return (
     <div className="customer-service-line">
       <div className="service-line-title">
-        <strong>Layanan {position + 1}</strong>
+        <strong>Print</strong>
         {service && <small>{formatCurrency(service.harga_per_unit)} / {service.satuan}</small>}
       </div>
       <div className="form-columns customer-line-fields">
-        <div>
-          <label htmlFor={`service-kind-${line.id}`}>Jenis layanan</label>
-          <DropdownSelect
-            id={`service-kind-${line.id}`}
-            required
-            value={line.kode_layanan}
-            placeholder="Pilih layanan"
-            options={tariff.layanan.map((item) => ({
-              value: item.kode,
-              label: item.nama,
-              disabled: reservedServices.includes(item.kode),
-            }))}
-            onChange={(value) => onUpdate(line.id, 'kode_layanan', value)}
-          />
-        </div>
         <div>
           <label htmlFor={`pages-${line.id}`}>Jumlah halaman</label>
           <input id={`pages-${line.id}`} type="number" min="1" max="10000" required readOnly={autoCount} title={autoCount ? 'Jumlah halaman dihitung otomatis dari file' : undefined} value={line.jumlah_halaman} onChange={(event) => onUpdate(line.id, 'jumlah_halaman', event.target.value)} />
@@ -51,7 +44,7 @@ function ServiceLineEditor({ line, position, tariff, onUpdate, onRemove, reserve
       <div className="service-line-specs">
         <h3>Sesuaikan hasil cetak</h3>
         <div className="specification-grid">
-          {tariff.opsi.map((group) => <div key={group.kode}>
+          {regularGroups.map((group) => <div key={group.kode}>
             <label htmlFor={`spec-${line.id}-${group.kode}`}>{group.nama}</label>
             <DropdownSelect
               id={`spec-${line.id}-${group.kode}`}
@@ -64,8 +57,42 @@ function ServiceLineEditor({ line, position, tariff, onUpdate, onRemove, reserve
             />
           </div>)}
         </div>
+        <div className="print-extra-options">
+          {extraGroups.map((group) => {
+            const enabled = line.spesifikasi?.[group.kode] === 'ya'
+            const selectedOption = group.pilihan.find((choice) => choice.kode === 'ya')
+            return <div className="print-extra-option" key={group.kode}>
+              <label className="print-extra-choice">
+                <input
+                  type="checkbox"
+                  checked={enabled}
+                  onChange={(event) => toggleSpec(group.kode, event.target.checked)}
+                />
+                <span>{group.nama}</span>
+              </label>
+              {group.kode === 'fotocopy' && enabled ? (
+                <span className="fotocopy-copies">
+                  <label htmlFor={`photocopy-copies-${line.id}`}>Jumlah rangkap</label>
+                  <input
+                    id={`photocopy-copies-${line.id}`}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[1-9][0-9]{0,2}|1000"
+                    maxLength={4}
+                    required
+                    value={line.jumlah_rangkap_fotokopi ?? 1}
+                    onChange={(event) => onUpdate(line.id, 'jumlah_rangkap_fotokopi', event.target.value)}
+                  />
+                </span>
+              ) : group.kode !== 'fotocopy' && (
+                <small className="print-extra-price">
+                  {formatCurrency(selectedOption?.harga_tambahan || 0)} / {group.basis}
+                </small>
+              )}
+            </div>
+          })}
+        </div>
       </div>
-      {onRemove && <button className="remove-service-line" type="button" onClick={onRemove}>Hapus layanan</button>}
     </div>
   )
 }
@@ -76,16 +103,18 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
   const createServiceLine = (kodeLayanan = '', fileId, jumlahHalaman = 1) => ({
     id: nextKey('service'),
     ...(fileId ? { file_id: fileId } : {}),
-    kode_layanan: kodeLayanan,
+    kode_layanan: kodeLayanan || tariff.layanan[0]?.kode || 'print',
     jumlah_halaman: jumlahHalaman,
     jumlah_rangkap: 1,
+    jumlah_rangkap_fotokopi: 1,
     spesifikasi: initialSpecs(tariff),
   })
   const [lines, setLines] = useState([{
     id: 'service-initial',
-    kode_layanan: '',
+    kode_layanan: tariff.layanan[0]?.kode || 'print',
     jumlah_halaman: 1,
     jumlah_rangkap: 1,
+    jumlah_rangkap_fotokopi: 1,
     spesifikasi: initialSpecs(tariff),
   }])
   const [files, setFiles] = useState([])
@@ -180,27 +209,12 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
     )))
   }
 
-  const addService = () => {
-    const selected = lines.map((line) => line.kode_layanan)
-    const next = tariff.layanan.find((service) => !selected.includes(service.kode))
-    if (next) setLines((current) => [...current, createServiceLine(next.kode, undefined, files[0]?.pageCount || 1)])
-  }
-
   const openFileServices = (fileId) => {
     if (!lines.some((line) => line.file_id === fileId)) {
       const file = files.find((entry) => entry.id === fileId)
       setLines((current) => [...current, createServiceLine('', fileId, file?.pageCount || 1)])
     }
     setSelectedFileId(fileId)
-  }
-
-  const addFileService = (fileId) => {
-    const fileLines = lines.filter((line) => line.file_id === fileId)
-    if (fileLines.length >= tariff.layanan.length) return
-    const selectedCodes = fileLines.map((line) => line.kode_layanan).filter(Boolean)
-    const nextService = tariff.layanan.find((service) => !selectedCodes.includes(service.kode))
-    const file = files.find((entry) => entry.id === fileId)
-    if (nextService) setLines((current) => [...current, createServiceLine(nextService.kode, fileId, file?.pageCount || 1)])
   }
 
   const closeFileServices = () => {
@@ -236,6 +250,7 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
         kode_layanan: line.kode_layanan,
         jumlah_halaman: Number(line.jumlah_halaman),
         jumlah_rangkap: Number(line.jumlah_rangkap),
+        jumlah_rangkap_fotokopi: Number(line.jumlah_rangkap_fotokopi || 1),
         spesifikasi: line.spesifikasi,
         ...(line.file_id ? { berkas_index: fileIndexes.get(line.file_id) } : {}),
       })),
@@ -314,16 +329,13 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       </section>
 
       {!multipleFiles && <section className="customer-card">
-        <div className="card-heading"><div><h2>Pilih layanan</h2><p>Gabungkan beberapa layanan dalam satu pesanan.</p></div><button className="text-action" type="button" onClick={addService} disabled={lines.length >= tariff.layanan.length}>＋ Tambah layanan</button></div>
+        <div className="card-heading"><div><h2>Pilih layanan</h2><p>Layanan cetak yang tersedia: Print.</p></div></div>
         <div className="service-lines">
-          {lines.map((line, index) => <ServiceLineEditor
+          {lines.map((line) => <ServiceLineEditor
             key={line.id}
             line={line}
-            position={index}
             tariff={tariff}
             onUpdate={updateLine}
-            onRemove={lines.length > 1 ? () => setLines((current) => current.filter((item) => item.id !== line.id)) : null}
-            reservedServices={lines.filter((item) => item.id !== line.id).map((item) => item.kode_layanan)}
             autoCount={files.length === 1}
           />)}
         </div>
@@ -355,21 +367,17 @@ export default function OrderComposer({ user, token, tariff, onCreated }) {
       {multipleFiles && selectedFile && <ManagementModal title="Atur layanan file" eyebrow="PILIHAN CETAK" onClose={closeFileServices}>
         <div className="file-service-modal-content">
           <div className="card-heading">
-            <div><h2>Pilih layanan</h2><p>Atur jenis layanan, jumlah, dan hasil cetak untuk <strong>{selectedFile.file.name}</strong>.</p></div>
-            <button className="text-action" type="button" onClick={() => addFileService(selectedFile.id)} disabled={selectedFileLines.length >= tariff.layanan.length || !tariff.layanan.some((service) => !selectedFileLines.some((line) => line.kode_layanan === service.kode))}>＋ Tambah layanan</button>
+            <div><h2>Pengaturan Print</h2><p>Atur jumlah dan hasil cetak untuk <strong>{selectedFile.file.name}</strong>.</p></div>
           </div>
           <div className="service-lines">
-            {selectedFileLines.map((line, index) => <ServiceLineEditor
+            {selectedFileLines.map((line) => <ServiceLineEditor
               key={line.id}
               line={line}
-              position={index}
               tariff={tariff}
               onUpdate={updateLine}
-              onRemove={() => setLines((current) => current.filter((item) => item.id !== line.id))}
-              reservedServices={selectedFileLines.filter((item) => item.id !== line.id).map((item) => item.kode_layanan)}
               autoCount
             />)}
-            {!selectedFileLines.length && <p className="file-service-empty">Klik “Tambah layanan” untuk memilih layanan cetak.</p>}
+            {!selectedFileLines.length && <p className="file-service-empty">Belum ada pengaturan cetak untuk file ini.</p>}
           </div>
           <div className="management-form-actions"><button type="button" className="button button-dark" onClick={closeFileServices}>Selesai</button></div>
         </div>

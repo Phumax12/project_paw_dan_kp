@@ -26,16 +26,6 @@ export default function OfflineOrderForm({ token, tariff, onCreated }) {
     )))
   }
 
-  const addService = () => {
-    const selected = lines.map((line) => line.kode_layanan)
-    const next = tariff.layanan.find((service) => !selected.includes(service.kode))
-    if (next) setLines((current) => [...current, {
-      kode_layanan: next.kode,
-      jumlah_halaman: 1,
-      jumlah_rangkap: 1,
-    }])
-  }
-
   const submit = async (event) => {
     event.preventDefault()
     setBusy(true)
@@ -51,6 +41,7 @@ export default function OfflineOrderForm({ token, tariff, onCreated }) {
             ...line,
             jumlah_halaman: Number(line.jumlah_halaman),
             jumlah_rangkap: Number(line.jumlah_rangkap),
+            jumlah_rangkap_fotokopi: Number(line.jumlah_rangkap_fotokopi || 1),
           })),
           spesifikasi: specs,
           catatan: note,
@@ -73,24 +64,42 @@ export default function OfflineOrderForm({ token, tariff, onCreated }) {
       </section>
 
       <section className="customer-card">
-        <div className="card-heading"><div><span className="eyebrow">01 / LAYANAN</span><h2>Rincian pekerjaan</h2><p>Pilih beberapa layanan sekaligus untuk satu kode pesanan.</p></div><button className="text-action" type="button" onClick={addService} disabled={lines.length >= tariff.layanan.length}>＋ Tambah layanan</button></div>
+        <div className="card-heading"><div><span className="eyebrow">01 / LAYANAN</span><h2>Rincian pekerjaan</h2><p>Layanan cetak: Print.</p></div></div>
         <div className="service-lines">{lines.map((line, index) => {
           const service = tariff.layanan.find((item) => item.kode === line.kode_layanan)
           return <div className="customer-service-line" key={`${line.kode_layanan}-${index}`}>
-            <div className="service-line-title"><span>{String(index + 1).padStart(2, '0')}</span><strong>{service?.nama || `Layanan ${index + 1}`}</strong>{service && <small>{formatCurrency(service.harga_per_unit)} / {service.satuan}</small>}</div>
+            <div className="service-line-title"><span>01</span><strong>{service?.nama || 'Print'}</strong>{service && <small>{formatCurrency(service.harga_per_unit)} / {service.satuan}</small>}</div>
             <div className="form-columns customer-line-fields">
-              <div><label htmlFor={`offline-service-${index}`}>Jenis layanan</label><select id={`offline-service-${index}`} value={line.kode_layanan} onChange={(event) => updateLine(index, 'kode_layanan', event.target.value)}>{tariff.layanan.map((item) => <option key={item.kode} value={item.kode} disabled={lines.some((other, otherIndex) => index !== otherIndex && other.kode_layanan === item.kode)}>{item.nama}</option>)}</select></div>
               <div><label htmlFor={`offline-pages-${index}`}>Halaman</label><input id={`offline-pages-${index}`} type="number" min="1" max="10000" required value={line.jumlah_halaman} onChange={(event) => updateLine(index, 'jumlah_halaman', event.target.value)} /></div>
               <div><label htmlFor={`offline-copies-${index}`}>Rangkap</label><input id={`offline-copies-${index}`} type="number" min="1" max="1000" required value={line.jumlah_rangkap} onChange={(event) => updateLine(index, 'jumlah_rangkap', event.target.value)} /></div>
             </div>
-            {lines.length > 1 && <button className="remove-service-line" type="button" onClick={() => setLines((current) => current.filter((_, lineIndex) => lineIndex !== index))}>Hapus layanan</button>}
           </div>
         })}</div>
       </section>
 
       <section className="customer-card">
         <div className="card-heading"><div><span className="eyebrow">02 / SPESIFIKASI</span><h2>Opsi cetak & catatan</h2></div></div>
-        <div className="specification-grid">{tariff.opsi.map((group) => <div key={group.kode}><label htmlFor={`offline-spec-${group.kode}`}>{group.nama}</label><select id={`offline-spec-${group.kode}`} value={specs[group.kode]} onChange={(event) => setSpecs((current) => ({ ...current, [group.kode]: event.target.value }))}>{group.pilihan.map((choice) => <option key={choice.kode} value={choice.kode}>{choice.nama}</option>)}</select></div>)}</div>
+        <div className="specification-grid">{tariff.opsi.filter((group) => !['jilid', 'laminasi_cover', 'fotocopy'].includes(group.kode)).map((group) => <div key={group.kode}><label htmlFor={`offline-spec-${group.kode}`}>{group.nama}</label><select id={`offline-spec-${group.kode}`} value={specs[group.kode]} onChange={(event) => setSpecs((current) => ({ ...current, [group.kode]: event.target.value }))}>{group.pilihan.map((choice) => <option key={choice.kode} value={choice.kode}>{choice.nama}</option>)}</select></div>)}</div>
+        <div className="print-extra-options">
+          {tariff.opsi.filter((group) => ['jilid', 'laminasi_cover', 'fotocopy'].includes(group.kode)).map((group) => {
+            const enabled = specs[group.kode] === 'ya'
+            const selectedOption = group.pilihan.find((choice) => choice.kode === 'ya')
+            return <div className="print-extra-option" key={group.kode}>
+              <label className="print-extra-choice">
+                <input type="checkbox" checked={enabled} onChange={(event) => setSpecs((current) => ({ ...current, [group.kode]: event.target.checked ? 'ya' : 'tanpa' }))} />
+                <span>{group.nama}</span>
+              </label>
+              {group.kode === 'fotocopy' && enabled ? (
+                <span className="fotocopy-copies">
+                  <label htmlFor="offline-photocopy-copies">Jumlah rangkap</label>
+                  <input id="offline-photocopy-copies" type="text" inputMode="numeric" pattern="[1-9][0-9]{0,2}|1000" maxLength={4} required value={lines[0]?.jumlah_rangkap_fotokopi ?? 1} onChange={(event) => setLines((current) => current.map((line, index) => index === 0 ? { ...line, jumlah_rangkap_fotokopi: event.target.value } : line))} />
+                </span>
+              ) : group.kode !== 'fotocopy' && (
+                <small className="print-extra-price">{formatCurrency(selectedOption?.harga_tambahan || 0)} / {group.basis}</small>
+              )}
+            </div>
+          })}
+        </div>
         <label className="note-label" htmlFor="offline-note">Catatan untuk petugas <span>Opsional</span></label>
         <textarea id="offline-note" maxLength="1000" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Catatan pekerjaan…" />
       </section>

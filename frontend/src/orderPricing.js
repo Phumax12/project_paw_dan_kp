@@ -19,7 +19,9 @@ export const estimateTotal = (lines, tariff, fallbackSpecs) => {
     for (const group of tariff.opsi) {
       const selectedSpecs = line.spesifikasi || fallbackSpecs
       const choice = group.pilihan.find((item) => item.kode === selectedSpecs?.[group.kode])
-      const optionUnits = group.basis === 'halaman' ? pages : copies
+      const optionUnits = group.kode === 'fotocopy'
+        ? (selectedSpecs?.fotocopy === 'ya' ? Number(line.jumlah_halaman || 0) * Number(line.jumlah_rangkap_fotokopi || 1) : 0)
+        : group.basis === 'halaman' ? pages : copies
       total += (choice?.harga_tambahan || 0) * optionUnits
     }
   }

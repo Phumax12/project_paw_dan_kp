@@ -70,6 +70,9 @@ function ambilRincian(body, tarif, jumlahBerkas) {
       jumlah_halaman: cekJumlah(item.jumlah_halaman, 'Jumlah halaman', BATAS_HALAMAN),
       jumlah_rangkap: cekJumlah(item.jumlah_rangkap, 'Jumlah rangkap', BATAS_RANGKAP),
     };
+    if (item.jumlah_rangkap_fotokopi !== undefined) {
+      rincian.jumlah_rangkap_fotokopi = cekJumlah(item.jumlah_rangkap_fotokopi, 'Jumlah rangkap fotokopi', BATAS_RANGKAP);
+    }
     if (Number.isInteger(item.berkas_index)) rincian.berkas_index = item.berkas_index;
     if (memakaiSpesifikasiPerLayanan) {
       rincian.spesifikasi = validasiSpesifikasi(item.spesifikasi, tarif);
@@ -121,7 +124,9 @@ function hitungTotal(rincian, spesifikasi, tarif) {
     for (const grup of tarif.opsi) {
       const pilihanTerpilih = grup.pilihan.find((pilihan) => pilihan.kode === spesifikasiItem[grup.kode]);
       if (!pilihanTerpilih) throw errorHttp(400, `Tarif ${grup.nama} tidak ditemukan`);
-      const unitOpsi = grup.basis === 'halaman'
+      const unitOpsi = grup.kode === 'fotocopy'
+        ? (spesifikasiItem.fotocopy === 'ya' ? item.jumlah_halaman * (item.jumlah_rangkap_fotokopi || 1) : 0)
+        : grup.basis === 'halaman'
         ? item.jumlah_halaman * item.jumlah_rangkap
         : item.jumlah_rangkap;
       total += pilihanTerpilih.harga_tambahan * unitOpsi;

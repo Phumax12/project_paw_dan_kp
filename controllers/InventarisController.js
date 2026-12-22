@@ -1,5 +1,6 @@
 const Inventaris = require('../models/InventarisModel');
 const { errorHttp } = require('../middlewares/errorHandler');
+const { ensureDefaultStock } = require('../services/InventarisSeedService');
 
 const validasiItem = (body) => {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -31,6 +32,7 @@ const validasiItem = (body) => {
 };
 
 exports.list = async (req, res) => {
+  await ensureDefaultStock();
   const items = await Inventaris.find().sort({ kategori: 1, nama: 1 });
   res.json({ count: items.length, data: items });
 };

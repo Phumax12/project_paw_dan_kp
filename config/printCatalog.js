@@ -1,8 +1,5 @@
 const LAYANAN_DASAR = [
-  { kode: 'print', nama: 'Print dokumen', satuan: 'halaman' },
-  { kode: 'fotokopi', nama: 'Fotokopi', satuan: 'halaman' },
-  { kode: 'scan', nama: 'Scan dokumen', satuan: 'halaman' },
-  { kode: 'jilid', nama: 'Jilid dokumen', satuan: 'rangkap' },
+  { kode: 'print', nama: 'Print', satuan: 'halaman' },
 ];
 
 const OPSI_DASAR = [
@@ -32,15 +29,21 @@ const OPSI_DASAR = [
   },
   {
     kode: 'jilid',
-    nama: 'Jilid tambahan',
+    nama: 'Jilid',
     basis: 'rangkap',
-    pilihan: [{ kode: 'tanpa', nama: 'Tanpa jilid' }, { kode: 'staples', nama: 'Staples', harga_tambahan: 500 }, { kode: 'spiral', nama: 'Spiral', harga_tambahan: 5000 }, { kode: 'soft_cover', nama: 'Soft cover', harga_tambahan: 10000 }],
+    pilihan: [{ kode: 'tanpa', nama: 'Tanpa jilid' }, { kode: 'ya', nama: 'Jilid', harga_tambahan: 5000 }],
   },
   {
     kode: 'laminasi_cover',
-    nama: 'Laminasi cover',
+    nama: 'Laminasi',
     basis: 'rangkap',
-    pilihan: [{ kode: 'tanpa', nama: 'Tanpa laminasi' }, { kode: 'glossy', nama: 'Glossy', harga_tambahan: 2000 }, { kode: 'doff', nama: 'Doff', harga_tambahan: 2500 }],
+    pilihan: [{ kode: 'tanpa', nama: 'Tanpa laminasi' }, { kode: 'ya', nama: 'Laminasi', harga_tambahan: 2000 }],
+  },
+  {
+    kode: 'fotocopy',
+    nama: 'Fotocopy',
+    basis: 'halaman',
+    pilihan: [{ kode: 'tanpa', nama: 'Tanpa fotocopy' }, { kode: 'ya', nama: 'Fotocopy', harga_tambahan: 300 }],
   },
 ];
 

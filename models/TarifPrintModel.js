@@ -42,6 +42,40 @@ tarifPrintSchema.statics.getOrCreateDefault = async function () {
   if (process.env.NODE_ENV !== 'production' && ratesAreEmpty && timestampsAreUntouched) {
     tarif.set({ layanan: DEFAULT_TARIF.layanan, opsi: DEFAULT_TARIF.opsi });
     await tarif.save();
+    return tarif;
+  }
+
+  const optionsNeedMigration = DEFAULT_TARIF.opsi.some((defaultOption) => {
+    const storedOption = tarif.opsi.find((option) => option.kode === defaultOption.kode);
+    return !storedOption || defaultOption.pilihan.some((choice) => (
+      !storedOption.pilihan.some((storedChoice) => storedChoice.kode === choice.kode)
+    ));
+  });
+  if (optionsNeedMigration) {
+    const oldPhotocopyRate = tarif.layanan.find((service) => service.kode === 'fotokopi')?.harga_per_unit;
+    const opsi = DEFAULT_TARIF.opsi.map((defaultOption) => {
+      const storedOption = tarif.opsi.find((option) => option.kode === defaultOption.kode);
+      return {
+        ...defaultOption,
+        pilihan: defaultOption.pilihan.map((choice) => {
+          const storedChoice = storedOption?.pilihan.find((item) => item.kode === choice.kode);
+          const legacyChoices = choice.kode === 'ya'
+            ? storedOption?.pilihan.filter((item) => item.kode !== 'tanpa') || []
+            : [];
+          const legacyPrice = legacyChoices.length
+            ? Math.min(...legacyChoices.map((item) => item.harga_tambahan))
+            : defaultOption.kode === 'fotocopy' && choice.kode === 'ya'
+              ? oldPhotocopyRate ?? choice.harga_tambahan
+              : choice.harga_tambahan;
+          return {
+            ...choice,
+            harga_tambahan: storedChoice?.harga_tambahan ?? legacyPrice,
+          };
+        }),
+      };
+    });
+    tarif.set({ opsi });
+    await tarif.save();
   }
 
   return tarif;
