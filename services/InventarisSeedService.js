@@ -1,14 +1,20 @@
 const Inventaris = require('../models/InventarisModel');
 const InventarisSeeder = require('../models/InventarisSeederModel');
 
-const SEED_KEY = 'bahan-cetak-standar-v1';
+const SEED_KEY = 'bahan-cetak-standar-v2';
 const DEFAULT_STOCK = [
   { nama: 'Kertas HVS A4 70 gsm', satuan: 'lembar', batas_minimum: 200 },
   { nama: 'Kertas HVS A4 80 gsm', satuan: 'lembar', batas_minimum: 100 },
   { nama: 'Kertas HVS A3 70 gsm', satuan: 'lembar', batas_minimum: 50 },
+  { nama: 'Kertas HVS A3 80 gsm', satuan: 'lembar', batas_minimum: 50 },
   { nama: 'Kertas HVS F4 70 gsm', satuan: 'lembar', batas_minimum: 100 },
+  { nama: 'Kertas HVS F4 80 gsm', satuan: 'lembar', batas_minimum: 50 },
   { nama: 'Kertas Art Paper A4', satuan: 'lembar', batas_minimum: 50 },
+  { nama: 'Kertas Art Paper A3', satuan: 'lembar', batas_minimum: 25 },
+  { nama: 'Kertas Art Paper F4', satuan: 'lembar', batas_minimum: 25 },
   { nama: 'Kertas Glossy A4', satuan: 'lembar', batas_minimum: 50 },
+  { nama: 'Kertas Glossy A3', satuan: 'lembar', batas_minimum: 25 },
+  { nama: 'Kertas Glossy F4', satuan: 'lembar', batas_minimum: 25 },
   { nama: 'Tinta printer hitam', satuan: 'botol', batas_minimum: 1 },
   { nama: 'Tinta printer cyan', satuan: 'botol', batas_minimum: 1 },
   { nama: 'Tinta printer magenta', satuan: 'botol', batas_minimum: 1 },

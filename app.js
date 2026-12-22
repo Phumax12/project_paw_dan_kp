@@ -18,6 +18,7 @@ const layananPrintRoute = require('./routes/LayananPrintRoute');
 const pesananPrintRoute = require('./routes/PesananPrintRoute');
 const tarifPrintRoute = require('./routes/TarifPrintRoute');
 const inventarisRoute = require('./routes/InventarisRoute');
+const logRoute = require('./routes/LogRoute');
 const manajemenPenggunaRoute = require('./routes/ManajemenPenggunaRoute');
 
 if (!process.env.JWT_SECRET) {
@@ -94,6 +95,7 @@ app.use('/layanan-print', layananPrintRoute);
 app.use('/pesanan-print', pesananPrintRoute);
 app.use('/tarif-print', tarifPrintRoute);
 app.use('/admin/stok', inventarisRoute);
+app.use('/admin/log', logRoute);
 app.use('/admin/pengguna', manajemenPenggunaRoute);
 
 // Urutan penting: 404 dulu, penangkap galat paling akhir

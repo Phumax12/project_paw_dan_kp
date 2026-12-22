@@ -76,6 +76,7 @@ const pesananPrintSchema = new mongoose.Schema({
     default: 'belum_dibayar',
   },
   bukti_pembayaran: { type: fileSchema, default: undefined },
+  selesai_pada: { type: Date },
   status: { type: String, enum: statusPesanan, default: 'belum_dikerjakan' },
 }, { timestamps: true });
 

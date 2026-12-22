@@ -6,6 +6,7 @@ import OfflineOrderForm from './OfflineOrderForm'
 import OrderEditModal from './OrderEditModal'
 import PeopleManager from './PeopleManager'
 import PortalLayout from './PortalLayout'
+import SalesLog from './SalesLog'
 import ServiceManager from './ServiceManager'
 import StaffOrderWorkspace from './StaffOrderWorkspace'
 import { apiRequest } from './api'
@@ -14,6 +15,7 @@ import useBrowserHistory from './useBrowserHistory'
 import './Management.css'
 
 const OWNER_TABS = [
+  { id: 'log', label: 'Log', icon: '◷' },
   { id: 'orders', label: 'Pesanan', icon: '▤' },
   { id: 'services', label: 'Layanan', icon: '↗' },
   { id: 'stock', label: 'Barang', icon: '▣' },
@@ -27,6 +29,7 @@ const STAFF_TABS = [
 ]
 
 const TITLES = {
+  log: ['Log penjualan.', 'Pantau omzet, pesanan selesai, serta pergerakan stok berdasarkan periode.'],
   orders: ['Antrean pesanan.', 'Buka pesanan untuk memeriksa file, pembayaran, dan progres cetak.'],
   services: ['Layanan toko.', 'Kelola katalog dan tarif layanan dalam satu tempat.'],
   stock: ['Persediaan toko.', 'Pantau bahan cetak dan produk yang dijual.'],
@@ -59,7 +62,7 @@ export default function AdminPortal({ token, user, onLogout }) {
   const isOwner = user.role === 'admin'
   const tabs = isOwner ? OWNER_TABS : STAFF_TABS
   const { view: navigation, navigate, goBack, canGoBack } = useBrowserHistory(
-    { activeTab: 'orders', selectedOrderId: '' },
+    { activeTab: isOwner ? 'log' : 'orders', selectedOrderId: '' },
     `__ruangCetakPortal_${user.username || 'account'}`,
   )
   const { activeTab, selectedOrderId } = navigation
@@ -199,7 +202,8 @@ export default function AdminPortal({ token, user, onLogout }) {
     ? ['Detail pekerjaan.', 'Periksa file dan bukti pembayaran sebelum mencetak pesanan.']
     : TITLES[activeTab]
   const waitingCount = orders.filter((order) => order.status_pembayaran === 'menunggu_verifikasi').length
-  const lowStockItems = stockItems.filter((item) => Number(item.jumlah) < 15)
+  const lowStockItems = stockItems.filter((item) => Number(item.batas_minimum) > 0
+    && Number(item.jumlah) <= Number(item.batas_minimum))
   const tabsWithCount = tabs.map((tab) => ({
     ...tab,
     count: tab.id === 'orders' ? waitingCount : tab.id === 'distributor' ? lowStockItems.length : undefined,
@@ -222,10 +226,11 @@ export default function AdminPortal({ token, user, onLogout }) {
       {notice && <p className="form-message success-message management-notice" role="status">{notice}</p>}
       {isOwner && lowStockItems.length > 0 && <div className="stock-alert" role="alert">
         <span>!</span>
-        <div><strong>Stok menipis</strong><p>{lowStockItems.length} barang tersisa di bawah 15. Buka pemesanan distributor untuk menindaklanjuti.</p></div>
+        <div><strong>Stok menipis</strong><p>{lowStockItems.length} barang berada di atau di bawah batas minimum. Buka pemesanan distributor untuk menindaklanjuti.</p></div>
         <button type="button" onClick={() => changeTab('distributor')}>Lihat daftar →</button>
       </div>}
       {loading ? <div className="loading-state"><span className="spinner" /> Memuat ruang kerja…</div> : !tariff ? <div className="customer-card customer-empty"><h2>Pengaturan belum tersedia.</h2><p>Coba muat ulang halaman.</p></div> : <>
+        {isOwner && activeTab === 'log' && <SalesLog token={token} />}
         {activeTab === 'orders' && showingWorkOrder && <StaffOrderWorkspace
           order={selectedOrder}
           token={token}

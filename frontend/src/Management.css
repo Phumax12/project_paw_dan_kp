@@ -224,3 +224,54 @@
   .staff-work-action { align-items: stretch; flex-direction: column; }
   .staff-work-action .button { width: 100%; }
 }
+
+.sales-log-page { display: grid; gap: 12px; }
+.sales-log-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.log-period-tabs { display: flex; gap: 5px; padding: 4px; background: #f3f2ec; border-radius: 6px; }
+.log-period-tabs button { min-height: 34px; padding: 0 15px; color: #747a71; background: transparent; border: 0; border-radius: 4px; font-size: 10px; font-weight: 600; }
+.log-period-tabs button.active { color: #fffefa; background: #343a35; }
+.log-date-filter { display: flex; align-items: center; gap: 9px; color: #747a71; font-size: 9px; font-weight: 600; }
+.log-date-filter input { min-width: 140px; height: 36px; padding: 0 9px; color: #424840; background: #fffefa; border: 1px solid #e6e5de; border-radius: 4px; font: 10px var(--sans); }
+.log-date-filter input[type="number"] { width: 100px; min-width: 100px; }
+.log-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.log-summary-card { display: grid; align-content: start; gap: 7px; min-width: 0; }
+.log-summary-card > span { color: #858980; font-size: 9px; }
+.log-summary-card > strong { overflow-wrap: anywhere; color: #3e473f; font: 600 17px var(--mono); }
+.log-summary-card > small { color: #9a9d95; font-size: 8px; }
+.log-chart-card, .log-table-card { display: grid; gap: 13px; min-width: 0; }
+.log-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.log-section-heading h2 { margin: 5px 0 0; color: #3d443d; font: 500 18px var(--serif); }
+.log-section-heading > span { color: #898d85; font-size: 9px; white-space: nowrap; }
+.log-chart-scroll { overflow-x: auto; padding: 4px 0 2px; }
+.log-chart { min-width: 680px; height: 190px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(18px, 1fr); align-items: end; gap: 5px; padding: 0 4px; border-bottom: 1px solid #e8e7df; }
+.log-chart-bar-track { height: 160px; display: flex; align-items: end; overflow: hidden; background: linear-gradient(to bottom, transparent 24%, #f3f2ed 25%, transparent 26%, transparent 49%, #f3f2ed 50%, transparent 51%, transparent 74%, #f3f2ed 75%, transparent 76%); }
+.log-chart-bar { width: 100%; min-height: 0; background: linear-gradient(180deg, #e8876b, #bf6d55); border-radius: 3px 3px 0 0; transition: height .2s ease; }
+.log-chart-column { min-width: 0; height: 100%; display: grid; grid-template-rows: 1fr auto; align-items: end; gap: 5px; }
+.log-chart-column small { height: 18px; color: #92968e; font: 8px var(--mono); text-align: center; white-space: nowrap; }
+.log-chart-caption, .log-empty { margin: 0; color: #969a92; font-size: 9px; }
+.log-table-scroll { overflow-x: auto; }
+.log-table { width: 100%; border-collapse: collapse; text-align: left; }
+.log-table th { padding: 9px 8px; color: #92968e; border-bottom: 1px solid #e9e8e1; font-size: 8px; font-weight: 600; white-space: nowrap; }
+.log-table td { padding: 10px 8px; color: #646a62; border-bottom: 1px solid #f0efe9; font-size: 9px; white-space: nowrap; }
+.log-table td strong { color: #414841; font-weight: 600; }
+.log-movement-badge { display: inline-flex; padding: 4px 7px; border-radius: 999px; font-size: 8px; font-weight: 700; }
+.log-movement-badge.masuk { color: #54745b; background: #edf3eb; }
+.log-movement-badge.keluar { color: #a15442; background: #fbefeb; }
+.log-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+.log-pagination .button { min-height: 30px; padding: 0 9px; font-size: 8px; }
+.log-pagination > span { color: #8b8f87; font-size: 8px; }
+
+@media (max-width: 760px) {
+  .log-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .sales-log-controls { align-items: stretch; flex-direction: column; }
+  .log-period-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .log-period-tabs button { padding: 0 8px; }
+  .log-date-filter { justify-content: space-between; }
+  .log-date-filter input { flex: 0 1 180px; }
+  .log-summary-card > strong { font-size: 14px; }
+  .log-section-heading h2 { font-size: 16px; }
+  .log-pagination { justify-content: space-between; }
+}

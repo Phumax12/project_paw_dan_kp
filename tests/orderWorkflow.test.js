@@ -221,8 +221,21 @@ test('customer order list is scoped to the authenticated account', async (t) => 
 });
 
 test('payment confirmation does not start work and production advances through three ordered states', async (t) => {
+  const mongoose = require('mongoose');
+  const LogPenjualan = require('../models/LogPenjualanModel');
   const originalFindById = PesananPrint.findById;
-  t.after(() => { PesananPrint.findById = originalFindById; });
+  const originalStartSession = mongoose.startSession;
+  const originalSalesCreate = LogPenjualan.create;
+  t.after(() => {
+    PesananPrint.findById = originalFindById;
+    mongoose.startSession = originalStartSession;
+    LogPenjualan.create = originalSalesCreate;
+  });
+  LogPenjualan.create = async () => [];
+  mongoose.startSession = async () => ({
+    async withTransaction(callback) { return callback(); },
+    async endSession() {},
+  });
 
   const order = {
     status: 'menunggu_verifikasi',
@@ -582,13 +595,31 @@ test('login uses the stored account role instead of a client-supplied role', asy
 });
 
 test('stock records support both materials and retail products with validated quantities', async (t) => {
+  const mongoose = require('mongoose');
   const Inventaris = require('../models/InventarisModel');
+  const PergerakanStok = require('../models/PergerakanStokModel');
   const originalCreate = Inventaris.create;
-  t.after(() => { Inventaris.create = originalCreate; });
+  const originalMovementCreate = PergerakanStok.create;
+  const originalStartSession = mongoose.startSession;
+  t.after(() => {
+    Inventaris.create = originalCreate;
+    PergerakanStok.create = originalMovementCreate;
+    mongoose.startSession = originalStartSession;
+  });
   let saved;
-  Inventaris.create = async (data) => {
+  let stockSession;
+  const movements = [];
+  mongoose.startSession = async () => (stockSession = {
+    async withTransaction(callback) { return callback(); },
+    async endSession() {},
+  });
+  Inventaris.create = async ([data]) => {
     saved = data;
-    return { _id: 'stock-1', ...data };
+    return [{ _id: 'stock-1', ...data }];
+  };
+  PergerakanStok.create = async (data, options) => {
+    assert.equal(options.session, stockSession);
+    movements.push(...data);
   };
   let response;
   await inventoryController.create(
@@ -598,6 +629,7 @@ test('stock records support both materials and retail products with validated qu
   assert.equal(response._id, 'stock-1');
   assert.equal(saved.kategori, 'bahan_cetak');
   assert.equal(saved.harga_jual, 0);
+  assert.deepEqual(movements.map(({ arah, jumlah }) => ({ arah, jumlah })), [{ arah: 'masuk', jumlah: 500 }]);
 
   await inventoryController.create(
     { body: { nama: 'Map plastik', kategori: 'produk_jual', jumlah: 10, satuan: 'buah', batas_minimum: 2, harga_jual: 2500 } },
@@ -635,7 +667,7 @@ test('seeds standard print supplies once without overwriting existing counts', a
   Inventaris.updateOne = async (filter, update) => {
     if (!items.has(filter.nama)) items.set(filter.nama, update.$setOnInsert);
   };
-  InventarisSeeder.findOne = async () => (seedExists ? { key: 'bahan-cetak-standar-v1' } : null);
+  InventarisSeeder.findOne = async () => (seedExists ? { key: 'bahan-cetak-standar-v2' } : null);
   InventarisSeeder.updateOne = async () => { seedExists = true; };
 
   await ensureDefaultStock();
@@ -644,4 +676,97 @@ test('seeds standard print supplies once without overwriting existing counts', a
   assert.equal(items.get('Kertas HVS A4 70 gsm').jumlah, 120);
   assert.equal(items.get('Plastik laminating A4').jumlah, 0);
   assert.equal(seedExists, true);
+});
+
+test('deducts required supplies once when an order is completed', async (t) => {
+  const mongoose = require('mongoose');
+  const Inventaris = require('../models/InventarisModel');
+  const PergerakanStok = require('../models/PergerakanStokModel');
+  const LogPenjualan = require('../models/LogPenjualanModel');
+  const originalFindById = PesananPrint.findById;
+  const originalStartSession = mongoose.startSession;
+  const originalFindOneAndUpdate = Inventaris.findOneAndUpdate;
+  const originalMovementCreate = PergerakanStok.create;
+  const originalSalesCreate = LogPenjualan.create;
+  t.after(() => {
+    PesananPrint.findById = originalFindById;
+    mongoose.startSession = originalStartSession;
+    Inventaris.findOneAndUpdate = originalFindOneAndUpdate;
+    PergerakanStok.create = originalMovementCreate;
+    LogPenjualan.create = originalSalesCreate;
+  });
+
+  const order = {
+    _id: 'order-stock-1',
+    status: 'sedang_dikerjakan',
+    status_pembayaran: 'lunas',
+    sumber_pesanan: 'online',
+    bukti_pembayaran: { nama_asli: 'proof.png' },
+    rincian_layanan: [{
+      kode_layanan: 'print',
+      jumlah_halaman: 13,
+      jumlah_rangkap: 1,
+      jumlah_rangkap_fotokopi: 2,
+      spesifikasi: {
+        ukuran_kertas: 'a4',
+        jenis_kertas: 'hvs_70',
+        sisi_cetak: 'satu_sisi',
+        jilid: 'ya',
+        laminasi_cover: 'ya',
+        fotocopy: 'ya',
+      },
+    }],
+    async save() {},
+    toObject() {
+      return { _id: this._id, status: this.status, status_pembayaran: this.status_pembayaran };
+    },
+  };
+  const deductions = [];
+  const movements = [];
+  const sales = [];
+  let transactionSession;
+  PesananPrint.findById = async () => order;
+  mongoose.startSession = async () => (transactionSession = {
+    async withTransaction(callback) { return callback(); },
+    async endSession() {},
+  });
+  Inventaris.findOneAndUpdate = async (filter, update) => {
+    deductions.push({ nama: filter.nama, jumlah: -update.$inc.jumlah });
+    return { _id: filter.nama, nama: filter.nama, satuan: 'lembar' };
+  };
+  PergerakanStok.create = async (records, options) => {
+    assert.equal(options.session, transactionSession);
+    movements.push(...records);
+  };
+  LogPenjualan.create = async (records, options) => {
+    assert.equal(options.session, transactionSession);
+    sales.push(...records);
+  };
+
+  let response;
+  await pesananAdminController.updateStatus(
+    { params: { id: order._id }, body: { status: 'selesai' } },
+    { json(data) { response = data; } },
+  );
+
+  assert.equal(response.status, 'selesai');
+  assert.deepEqual(deductions, [
+    { nama: 'Kertas HVS A4 70 gsm', jumlah: 39 },
+    { nama: 'Karton cover jilid', jumlah: 6 },
+    { nama: 'Plastik laminating A4', jumlah: 3 },
+  ]);
+  assert.equal(movements.length, 3);
+  assert.ok(movements.every((movement) => movement.arah === 'keluar' && movement.sumber === 'pesanan'));
+  assert.equal(sales.length, 1);
+  assert.equal(sales[0].pesanan, order._id);
+  assert.equal(sales[0].selesai_pada, order.selesai_pada);
+  await assert.rejects(
+    pesananAdminController.updateStatus(
+      { params: { id: order._id }, body: { status: 'selesai' } },
+      { json() {} },
+    ),
+    (error) => error.status === 409,
+  );
+  assert.equal(deductions.length, 3);
+  assert.equal(sales.length, 1);
 });

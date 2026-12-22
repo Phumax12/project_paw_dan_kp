@@ -128,7 +128,7 @@ export default function InventoryManager({ token }) {
 
   return (
     <section className="customer-card management-section">
-      <div className="management-section-heading"><div><span className="eyebrow">INVENTARIS TOKO</span><h2>Barang & persediaan</h2><p>Kelola persediaan bahan cetak dan produk yang dijual di toko. Stok standar dimulai dari 0; sesuaikan jumlahnya dengan stok fisik toko.</p></div></div>
+      <div className="management-section-heading"><div><span className="eyebrow">INVENTARIS TOKO</span><h2>Barang & persediaan</h2><p>Stok kertas, karton, dan plastik laminasi berkurang otomatis saat pesanan selesai. Tinta dan lakban diperbarui manual saat botol atau roll habis. Stok standar dimulai dari 0; sesuaikan dengan stok fisik toko.</p></div></div>
       <div className="management-toolbar"><div className="management-summary"><span><b>{items.length}</b> item stok</span><span className={lowCount ? 'low-stock-text' : ''}><b>{lowCount}</b> perlu restok</span></div><select className="filter-select" aria-label="Filter kategori stok" value={category} disabled={Boolean(editingId || savingId)} onChange={(event) => setCategory(event.target.value)}><option value="semua">Semua kategori</option><option value="bahan_cetak">Bahan cetak</option><option value="produk_jual">Produk jual</option></select></div>
       {error && <p className="form-message error-message" role="alert">{error}</p>}
       {notice && <p className="form-message success-message" role="status">{notice}</p>}

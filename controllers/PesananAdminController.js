@@ -1,5 +1,9 @@
+const mongoose = require('mongoose');
 const PesananPrint = require('../models/PesananPrintModel');
 const TarifPrint = require('../models/TarifPrintModel');
+const LogPenjualan = require('../models/LogPenjualanModel');
+const { ensureDefaultStock } = require('../services/InventarisSeedService');
+const { hitungKebutuhanStok, kurangiStok } = require('../services/KonsumsiStokService');
 const { errorHttp } = require('../middlewares/errorHandler');
 const { hapusFileTersimpan } = require('../services/fileStorageService');
 const {
@@ -84,25 +88,72 @@ exports.updateStatus = async (req, res) => {
   }
   const pesanan = await PesananPrint.findById(req.params.id);
   if (!pesanan) throw errorHttp(404, 'Pesanan tidak ditemukan');
-  if (pesanan.status_pembayaran !== 'lunas') {
-    throw errorHttp(409, 'Pembayaran harus dikonfirmasi sebelum pesanan diproses');
-  }
-  const statusSaatIni = ['diproses', 'sedang_dikerjakan'].includes(pesanan.status) ? 'sedang_dikerjakan'
-    : ['diambil', 'selesai'].includes(pesanan.status) ? 'selesai'
-      : 'belum_dikerjakan';
+  const validasiTransisi = (order) => {
+    if (order.status_pembayaran !== 'lunas') {
+      throw errorHttp(409, 'Pembayaran harus dikonfirmasi sebelum pesanan diproses');
+    }
+    const statusSaatIni = ['diproses', 'sedang_dikerjakan'].includes(order.status) ? 'sedang_dikerjakan'
+      : ['diambil', 'selesai'].includes(order.status) ? 'selesai'
+        : 'belum_dikerjakan';
+    if (req.body.status === 'sedang_dikerjakan') {
+      if (statusSaatIni !== 'belum_dikerjakan') {
+        throw errorHttp(409, 'Pesanan hanya dapat mulai dikerjakan dari status belum dikerjakan');
+      }
+      if (order.sumber_pesanan !== 'toko' && !order.bukti_pembayaran) {
+        throw errorHttp(409, 'Periksa bukti pembayaran pelanggan sebelum mulai mengerjakan');
+      }
+    } else if (statusSaatIni !== 'sedang_dikerjakan') {
+      throw errorHttp(409, 'Pesanan harus berstatus sedang dikerjakan sebelum ditandai selesai');
+    }
+  };
+
+  validasiTransisi(pesanan);
   if (req.body.status === 'sedang_dikerjakan') {
-    if (statusSaatIni !== 'belum_dikerjakan') {
-      throw errorHttp(409, 'Pesanan hanya dapat mulai dikerjakan dari status belum dikerjakan');
-    }
-    if (pesanan.sumber_pesanan !== 'toko' && !pesanan.bukti_pembayaran) {
-      throw errorHttp(409, 'Periksa bukti pembayaran pelanggan sebelum mulai mengerjakan');
-    }
-  } else if (statusSaatIni !== 'sedang_dikerjakan') {
-    throw errorHttp(409, 'Pesanan harus berstatus sedang dikerjakan sebelum ditandai selesai');
+    pesanan.status = req.body.status;
+    await pesanan.save();
+    res.json(formatPesanan(pesanan));
+    return;
   }
-  pesanan.status = req.body.status;
-  await pesanan.save();
-  res.json(formatPesanan(pesanan));
+
+  const kebutuhanStok = hitungKebutuhanStok(pesanan);
+  if (kebutuhanStok.length) await ensureDefaultStock();
+  const session = await mongoose.startSession();
+  let response;
+  try {
+    await session.withTransaction(async () => {
+      let orderQuery = PesananPrint.findById(req.params.id);
+      if (typeof orderQuery.session === 'function') orderQuery = orderQuery.session(session);
+      if (typeof orderQuery.populate === 'function') {
+        orderQuery = orderQuery.populate('layanan').populate('rincian_layanan.layanan');
+      }
+      const currentOrder = await orderQuery;
+      if (!currentOrder) throw errorHttp(404, 'Pesanan tidak ditemukan');
+      validasiTransisi(currentOrder);
+
+      const currentRequirements = hitungKebutuhanStok(currentOrder);
+      if (currentRequirements.length) await kurangiStok(currentRequirements, session, currentOrder);
+      currentOrder.status = 'selesai';
+      currentOrder.selesai_pada = new Date();
+      await currentOrder.save({ session });
+      await LogPenjualan.create([{
+        pesanan: currentOrder._id,
+        kode_pesanan: currentOrder.kode_pesanan,
+        nama_pelanggan: currentOrder.nama_pelanggan,
+        total_biaya: currentOrder.total_biaya || 0,
+        sumber_pesanan: currentOrder.sumber_pesanan,
+        selesai_pada: currentOrder.selesai_pada,
+        rincian_layanan: (currentOrder.rincian_layanan || []).map((line) => ({
+          nama_layanan: line.nama_layanan || line.kode_layanan || line.layanan?.nama,
+          jumlah_halaman: line.jumlah_halaman,
+          jumlah_rangkap: line.jumlah_rangkap,
+        })),
+      }], { session });
+      response = formatPesanan(currentOrder);
+    });
+  } finally {
+    await session.endSession();
+  }
+  res.json(response);
 };
 
 exports.updateDetails = async (req, res) => {
