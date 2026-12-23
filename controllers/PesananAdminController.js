@@ -5,20 +5,43 @@ const LogPenjualan = require('../models/LogPenjualanModel');
 const { ensureDefaultStock } = require('../services/InventarisSeedService');
 const { hitungKebutuhanStok, kurangiStok } = require('../services/KonsumsiStokService');
 const { errorHttp } = require('../middlewares/errorHandler');
-const { hapusFileTersimpan } = require('../services/fileStorageService');
+const { hapusFileTersimpan, simpanBerkasUpload } = require('../services/fileStorageService');
+const { hapusBerkasPesanan } = require('../middlewares/uploadPesanan');
 const {
   buatKodePesanan,
   formatPesanan,
   hitungTotal,
   ambilRincian,
   ambilSpesifikasi,
+  simpanMetadataFile,
   WHATSAPP_PATTERN,
 } = require('../services/PesananPrintService');
 
 exports.createOffline = async (req, res) => {
-  const body = req.body;
+  let body = req.body;
+  if (typeof req.body.order === 'string') {
+    try {
+      body = JSON.parse(req.body.order);
+    } catch {
+      throw errorHttp(400, 'Data pesanan tidak valid');
+    }
+  }
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw errorHttp(400, 'Data pesanan tidak valid');
+  }
+  const legacyRequest = !Object.prototype.hasOwnProperty.call(body, 'jenis_pesanan');
+  const jenisPesanan = body.jenis_pesanan || (req.files?.length ? 'soft_file' : 'hard_file');
+  if (!legacyRequest && !['soft_file', 'hard_file'].includes(jenisPesanan)) {
+    throw errorHttp(400, 'Jenis pesanan harus soft file atau hard file');
+  }
+  if (!legacyRequest && jenisPesanan === 'soft_file' && !req.files?.length) {
+    throw errorHttp(400, 'Unggah minimal satu file untuk pesanan soft file');
+  }
+  if (!legacyRequest && jenisPesanan === 'hard_file' && req.files?.length) {
+    throw errorHttp(400, 'Pesanan hard file tidak menerima unggahan file');
+  }
+  if (!legacyRequest && jenisPesanan === 'hard_file' && body.rincian_layanan?.some((item) => item.kode_layanan === 'print')) {
+    throw errorHttp(400, 'Layanan Print tidak tersedia untuk pesanan hard file');
   }
   if (typeof body.nama_pelanggan !== 'string' || !body.nama_pelanggan.trim()
     || body.nama_pelanggan.trim().length > 100) {
@@ -28,33 +51,43 @@ exports.createOffline = async (req, res) => {
     || !WHATSAPP_PATTERN.test(body.no_whatsapp.trim()))) {
     throw errorHttp(400, 'Nomor WhatsApp tidak valid');
   }
-  const tarif = await TarifPrint.getOrCreateDefault();
-  const rincian_layanan = ambilRincian(body, tarif);
-  const spesifikasi = ambilSpesifikasi(body, tarif);
-  const total_biaya = hitungTotal(rincian_layanan, spesifikasi, tarif);
-  const catatan = body.catatan ?? '';
-  if (typeof catatan !== 'string' || catatan.length > 1000) {
-    throw errorHttp(400, 'Catatan maksimal 1000 karakter');
-  }
-  if (typeof body.sudah_dibayar !== 'boolean') {
-    throw errorHttp(400, 'Tentukan apakah pembayaran tunai sudah diterima');
-  }
+  try {
+    const tarif = await TarifPrint.getOrCreateDefault();
+    const rincian_layanan = ambilRincian(body, tarif, req.files?.length);
+    const spesifikasi = rincian_layanan.some((item) => item.spesifikasi)
+      ? undefined
+      : ambilSpesifikasi(body, tarif);
+    const total_biaya = hitungTotal(rincian_layanan, spesifikasi, tarif);
+    const catatan = body.catatan ?? '';
+    if (typeof catatan !== 'string' || catatan.length > 1000) {
+      throw errorHttp(400, 'Catatan maksimal 1000 karakter');
+    }
+    if (typeof body.sudah_dibayar !== 'boolean') {
+      throw errorHttp(400, 'Tentukan apakah pembayaran tunai sudah diterima');
+    }
 
-  const lunas = body.sudah_dibayar;
-  const order = await PesananPrint.create({
-    kode_pesanan: await buatKodePesanan(),
-    nama_pelanggan: body.nama_pelanggan.trim(),
-    no_whatsapp: body.no_whatsapp?.trim() || '',
-    rincian_layanan,
-    spesifikasi,
-    catatan: catatan.trim(),
-    total_biaya,
-    metode_pembayaran: 'tunai',
-    sumber_pesanan: 'toko',
-    status_pembayaran: lunas ? 'lunas' : 'belum_dibayar',
-    status: 'belum_dikerjakan',
-  });
-  res.status(201).json(formatPesanan(order));
+    for (const file of req.files || []) await simpanBerkasUpload(file);
+    const lunas = body.sudah_dibayar;
+    const order = await PesananPrint.create({
+      kode_pesanan: await buatKodePesanan(),
+      nama_pelanggan: body.nama_pelanggan.trim(),
+      no_whatsapp: body.no_whatsapp?.trim() || '',
+      rincian_layanan,
+      spesifikasi,
+      catatan: catatan.trim(),
+      berkas: (req.files || []).map(simpanMetadataFile),
+      total_biaya,
+      metode_pembayaran: 'tunai',
+      sumber_pesanan: 'toko',
+      jenis_pesanan: jenisPesanan,
+      status_pembayaran: lunas ? 'lunas' : 'belum_dibayar',
+      status: 'belum_dikerjakan',
+    });
+    res.status(201).json(formatPesanan(order));
+  } catch (error) {
+    await hapusBerkasPesanan(req.files);
+    throw error;
+  }
 };
 
 exports.updatePembayaran = async (req, res) => {

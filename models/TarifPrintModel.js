@@ -45,6 +45,17 @@ tarifPrintSchema.statics.getOrCreateDefault = async function () {
     return tarif;
   }
 
+  const servicesNeedMigration = DEFAULT_TARIF.layanan.some((defaultService) => (
+    !tarif.layanan.some((service) => service.kode === defaultService.kode)
+  ));
+  if (servicesNeedMigration) {
+    const layanan = DEFAULT_TARIF.layanan.map((defaultService) => {
+      const storedService = tarif.layanan.find((service) => service.kode === defaultService.kode);
+      return storedService ? { ...defaultService, harga_per_unit: storedService.harga_per_unit } : defaultService;
+    });
+    tarif.set({ layanan });
+  }
+
   const optionsNeedMigration = DEFAULT_TARIF.opsi.some((defaultOption) => {
     const storedOption = tarif.opsi.find((option) => option.kode === defaultOption.kode);
     return !storedOption || defaultOption.pilihan.some((choice) => (
@@ -75,8 +86,8 @@ tarifPrintSchema.statics.getOrCreateDefault = async function () {
       };
     });
     tarif.set({ opsi });
-    await tarif.save();
   }
+  if (servicesNeedMigration || optionsNeedMigration) await tarif.save();
 
   return tarif;
 };

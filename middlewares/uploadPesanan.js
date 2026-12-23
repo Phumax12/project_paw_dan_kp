@@ -73,7 +73,7 @@ const storage = {
 
 const uploader = (ekstensiDiizinkan) => multer({
   storage,
-  limits: { fileSize: UKURAN_MAKSIMUM, files: 20, fields: 10, fieldSize: BATAS_FIELD },
+  limits: { fileSize: UKURAN_MAKSIMUM, files: 100, fields: 10, fieldSize: BATAS_FIELD },
   fileFilter(req, file, callback) {
     const ekstensi = path.extname(file.originalname).toLowerCase();
     if (!ekstensiDiizinkan.has(ekstensi)) {

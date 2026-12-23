@@ -316,8 +316,8 @@ test('admin tariff updates accept configured rates and reject incomplete data', 
     { body: DEFAULT_TARIF },
     { json(data) { response = data; } },
   );
-  assert.equal(response.layanan.length, 1);
-  assert.equal(response.opsi.length, 7);
+  assert.equal(response.layanan.length, 5);
+  assert.equal(response.opsi.length, 9);
 
   await assert.rejects(
     tarifController.update({ body: { layanan: [null], opsi: [] } }, { json() {} }),

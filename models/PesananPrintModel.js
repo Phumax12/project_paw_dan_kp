@@ -13,6 +13,8 @@ const spesifikasiSchema = new mongoose.Schema({
   jilid: String,
   laminasi_cover: String,
   fotocopy: String,
+  ukuran_jilid: String,
+  ukuran_laminasi: String,
 }, { _id: false });
 
 const rincianLayananSchema = new mongoose.Schema({
@@ -70,6 +72,7 @@ const pesananPrintSchema = new mongoose.Schema({
   total_biaya: { type: Number, min: 0, default: 0 },
   metode_pembayaran: { type: String, enum: ['transfer_bank', 'qris', 'e_wallet', 'tunai'] },
   sumber_pesanan: { type: String, enum: ['online', 'toko'], default: 'online' },
+  jenis_pesanan: { type: String, enum: ['soft_file', 'hard_file'], default: 'soft_file' },
   status_pembayaran: {
     type: String,
     enum: ['belum_dibayar', 'menunggu_verifikasi', 'lunas', 'ditolak'],

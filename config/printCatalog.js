@@ -1,5 +1,9 @@
 const LAYANAN_DASAR = [
   { kode: 'print', nama: 'Print', satuan: 'halaman' },
+  { kode: 'fotokopi', nama: 'Fotokopi', satuan: 'halaman' },
+  { kode: 'jilid', nama: 'Jilid', satuan: 'rangkap' },
+  { kode: 'laminasi', nama: 'Laminating', satuan: 'rangkap' },
+  { kode: 'scan', nama: 'Scan Dokumen', satuan: 'rangkap' },
 ];
 
 const OPSI_DASAR = [
@@ -7,7 +11,7 @@ const OPSI_DASAR = [
     kode: 'ukuran_kertas',
     nama: 'Ukuran kertas',
     basis: 'halaman',
-    pilihan: [{ kode: 'a4', nama: 'A4' }, { kode: 'a3', nama: 'A3', harga_tambahan: 500 }, { kode: 'f4', nama: 'F4', harga_tambahan: 200 }],
+    pilihan: [{ kode: 'a4', nama: 'A4' }, { kode: 'f4', nama: 'F4', harga_tambahan: 200 }, { kode: 'a3', nama: 'A3', harga_tambahan: 500 }, { kode: 'lainnya', nama: 'Ukuran lain', harga_tambahan: 500 }],
   },
   {
     kode: 'warna',
@@ -45,12 +49,24 @@ const OPSI_DASAR = [
     basis: 'halaman',
     pilihan: [{ kode: 'tanpa', nama: 'Tanpa fotocopy' }, { kode: 'ya', nama: 'Fotocopy', harga_tambahan: 300 }],
   },
+  {
+    kode: 'ukuran_jilid',
+    nama: 'Ukuran kertas jilid',
+    basis: 'rangkap',
+    pilihan: [{ kode: 'a4', nama: 'A4' }, { kode: 'f4', nama: 'F4' }, { kode: 'a3', nama: 'A3' }, { kode: 'lainnya', nama: 'Ukuran lain' }],
+  },
+  {
+    kode: 'ukuran_laminasi',
+    nama: 'Ukuran kertas laminating',
+    basis: 'rangkap',
+    pilihan: [{ kode: 'a4', nama: 'A4' }, { kode: 'f4', nama: 'F4' }, { kode: 'a3', nama: 'A3' }, { kode: 'lainnya', nama: 'Ukuran lain' }],
+  },
 ];
 
 const DEFAULT_TARIF = {
   layanan: LAYANAN_DASAR.map((layanan) => ({
     ...layanan,
-    harga_per_unit: { print: 500, fotokopi: 300, scan: 1000, jilid: 5000 }[layanan.kode],
+    harga_per_unit: { print: 500, fotokopi: 300, scan: 1000, jilid: 5000, laminasi: 2000 }[layanan.kode],
   })),
   opsi: OPSI_DASAR.map((opsi) => ({
     ...opsi,
